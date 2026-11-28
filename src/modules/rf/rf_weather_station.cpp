@@ -194,7 +194,8 @@ void draw_weather_screen(
     int barMax = 120;
     int barW = max(0, min(barMax, (int)((rssi + 100) * (barMax / 70.0f))));
     tft.setTextSize(FP);
-    tft.fillRect(10, 50, barMax + 2, 10, getColorVariation(bruceConfig.priColor));
+    tft.fillRect(10, 50, barMax + 2, 10, bruceConfig.bgColor);
+    tft.drawRect(10, 50, barMax + 2, 10, getColorVariation(bruceConfig.priColor));
     tft.fillRect(11, 51, barW, 8, bruceConfig.priColor);
     tft.fillRect(10 + barMax + 10, 50, tftWidth - (10 + barMax + 10) - 10, 10, bruceConfig.bgColor);
     tft.setCursor(10 + barMax + 10, 50);

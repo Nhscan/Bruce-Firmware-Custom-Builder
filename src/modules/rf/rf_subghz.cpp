@@ -434,7 +434,8 @@ void fa_draw(const String &line1, const String &line2, int rssi, bool fullRedraw
 
     int barMax = 120;
     int barW = max(0, min(barMax, (int)((rssi + 100) * (barMax / 70.0f))));
-    tft.fillRect(10, 64, barMax + 2, 10, getColorVariation(bruceConfig.priColor));
+    tft.fillRect(10, 64, barMax + 2, 10, bruceConfig.bgColor);
+    tft.drawRect(10, 64, barMax + 2, 10, getColorVariation(bruceConfig.priColor));
     tft.fillRect(11, 65, barW, 8, bruceConfig.priColor);
     tft.fillRect(10 + barMax + 10, 64, tftWidth - (10 + barMax + 10) - 10, 10, bruceConfig.bgColor);
     tft.setCursor(10 + barMax + 10, 64);

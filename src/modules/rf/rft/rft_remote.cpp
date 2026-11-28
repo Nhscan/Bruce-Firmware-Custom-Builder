@@ -57,11 +57,26 @@ bool ensure_root(FS *fs) {
     return true;
 }
 
+// Reads a small metadata file. Capped so a corrupt/oversized file on the SD
+// card cannot exhaust the heap while the menu is being drawn.
+constexpr size_t MAX_META_BYTES = 16384;
+
 String read_text(FS *fs, const String &path) {
     File f = fs->open(path, FILE_READ);
     if (!f) return "";
+    const size_t size = min((size_t)f.size(), MAX_META_BYTES);
     String s;
-    while (f.available()) s += (char)f.read();
+    s.reserve(size + 1);
+    char buf[128];
+    size_t left = size;
+    while (left > 0) {
+        const size_t want = min(left, sizeof(buf));
+        const int got = f.read((uint8_t *)buf, want);
+        if (got <= 0) break;
+        s.concat(buf, got);
+        left -= (size_t)got;
+        delay(1);
+    }
     f.close();
     return s;
 }
@@ -87,6 +102,7 @@ String remote_folder(const String &name) { return String(REMOTE_ROOT) + "/" + cl
 bool remote_load(FS *fs, const String &folder, RemoteDef &def) {
     const String text = read_text(fs, folder + "/remote.txt");
     if (!text.length()) return false;
+    constexpr size_t MAX_BUTTONS = 32;
     def = RemoteDef();
     int start = 0;
     while (start < (int)text.length()) {
@@ -95,8 +111,8 @@ bool remote_load(FS *fs, const String &folder, RemoteDef &def) {
         String line = text.substring(start, end);
         start = end + 1;
         if (line.endsWith("\r")) line.remove(line.length() - 1);
-        if (line.startsWith("Name:")) def.name = field_value(line);
-        else if (line.startsWith("Button:")) {
+        if (line.startsWith("Name:") && !def.name.length()) def.name = field_value(line);
+        else if (line.startsWith("Button:") && def.buttons.size() < MAX_BUTTONS) {
             String v = field_value(line);
             const int bar = v.indexOf('|');
             if (bar > 0) {
@@ -230,6 +246,8 @@ bool pick_sub_file(FS *fs, String path, String &out) {
                 else if (n.endsWith(".sub")) entries.push_back({n, false});
             }
             e.close();
+            delay(1);
+            if (entries.size() >= 120) break; // keep the list readable
         }
         dir.close();
 
@@ -412,30 +430,56 @@ void rf_remote_menu() {
     ensure_root(fs);
 
     while (true) {
-        std::vector<String> folders;
-        std::vector<String> labels;
+        struct RemoteEntry {
+            String label;
+            String folder;
+        };
+        std::vector<RemoteEntry> remotes;
+
+        // Listing must never touch remote.txt: on a slow/corrupt card, reading a
+        // file per folder could block for seconds and let the watchdog reset the
+        // app. The folder name is the remote name, so it is enough for the list.
+        const uint32_t scanStart = millis();
         File d = fs->open(REMOTE_ROOT);
         if (d) {
             File e;
             while ((e = d.openNextFile())) {
                 if (e.isDirectory()) {
-                    const String folder = String(REMOTE_ROOT) + "/" + base_name(e.name());
-                    RemoteDef def;
-                    if (remote_load(fs, folder, def)) {
-                        folders.push_back(folder);
-                        labels.push_back(def.name + " (" + String((int)def.buttons.size()) + ")");
+                    const String name = base_name(e.name());
+                    if (name.length() && name[0] != '.') {
+                        remotes.push_back({name, String(REMOTE_ROOT) + "/" + name});
                     }
                 }
                 e.close();
+                delay(1); // keep the watchdog fed on slow/large SD cards
+                if (remotes.size() >= 40) break;        // keep the menu responsive
+                if (millis() - scanStart > 3000) break; // never hang on a bad card
             }
             d.close();
         }
+        Serial.printf(
+            "[Remotes] scan %u folders %lums heap=%u\n",
+            (unsigned)remotes.size(),
+            (unsigned long)(millis() - scanStart),
+            (unsigned)ESP.getFreeHeap()
+        );
+
+        // Drop any key event left over from the press that opened this menu. A
+        // slow scan otherwise lets a stale ESC reach loopOptions, which closes
+        // the menu immediately and sends the user back to the main menu.
+        delay(40);
+        check(EscPress);
+        check(SelPress);
+        check(PrevPress);
+        check(NextPress);
+        check(UpPress);
+        check(DownPress);
 
         int sel = -1;
         int action = 0;
         options = {};
-        for (size_t i = 0; i < folders.size(); i++) {
-            options.emplace_back(labels[i], [&sel, i]() { sel = (int)i; });
+        for (size_t i = 0; i < remotes.size(); i++) {
+            options.emplace_back(remotes[i].label, [&sel, i]() { sel = (int)i; });
         }
         options.emplace_back("New remote", [&action]() { action = 1; });
         options.emplace_back("Back", [&action]() { action = 0; });
@@ -453,8 +497,8 @@ void rf_remote_menu() {
             {"Delete remote", [&]() { pick = 2; }},
             {"Back", [&]() { pick = 0; }},
         };
-        loopOptions(options, MENU_TYPE_REGULAR, labels[sel].c_str());
-        if (pick == 1) remote_run(fs, folders[sel]);
-        else if (pick == 2) remote_delete(fs, folders[sel]);
+        loopOptions(options, MENU_TYPE_REGULAR, remotes[sel].label.c_str());
+        if (pick == 1) remote_run(fs, remotes[sel].folder);
+        else if (pick == 2) remote_delete(fs, remotes[sel].folder);
     }
 }
