@@ -8,6 +8,12 @@ Branches: `main` and `bruce-rf-custom` are kept identical.
 Feature documentation: [`RF_TOOLS.md`](RF_TOOLS.md) · [`WEATHER_STATION.md`](WEATHER_STATION.md)
 Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 
+## Releases
+
+- **v1.0-rf-tools** (2026-11-28) — first tagged build: upstream `1603cf3c`
+  plus all RF Tools work through `e73e38e5`. Assets: factory image (flash at
+  `0x0`) and app-only image (flash at `0x10000`).
+
 ---
 
 ## 2026-11-28 — `e73e38e5` — RSSI meter fix + Custom Remotes stability
