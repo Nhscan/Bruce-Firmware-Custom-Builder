@@ -12,6 +12,7 @@
 #include "../rf_spectrum.h"
 #include "../rf_subghz.h"
 #include "../rf_utils.h"
+#include "../rf_weather_station.h"
 
 #include "core/display.h"
 #include "core/sd_functions.h"
@@ -493,6 +494,7 @@ void rf_tools_menu() {
     rft_settings_load();
     options = {
         {"Car Keys",           rf_car_keys             },
+        {"Weather Station",    rf_weather_station      },
         {"Capture (Read)",     []() { RFScan scan; }   },
         {"Capture RAW",        []() { RFScan scan(true); }},
         {"Repeater",           rf_repeater             },
