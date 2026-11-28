@@ -33,8 +33,8 @@ package.
 > host-side codec regression test.
 
 > **[Download the latest build](https://github.com/Nhscan/bruce-firmware-customRF/releases/latest)**
-> — `…-factory.bin` flashes at `0x0` (full image, easiest), or
-> `…-app.bin` at `0x10000` (app-only update).
+> — `Bruce-RF-Tools-v1.0-t-embed-cc1101-factory.bin` flashes at `0x0` (full
+> image, easiest), or `…-app.bin` at `0x10000` (app-only update).
 
 The RF menu is consolidated: stock apps — including the standalone **SubGHZ**
 app — stay at the top level, and all custom apps live under **RF Tools**.
