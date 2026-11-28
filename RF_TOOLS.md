@@ -21,6 +21,32 @@ The goal is feature parity with the Flipper app where the hardware allows it:
 | Radio Settings | **Radio Settings** | Frequency, RX BW, AGC, repeat, counter increment, auto-save. |
 | Add Manually | **Add Manually** | Reuses the SubGHZ generator (fixed + KeeLoq). |
 
+## Menu map
+
+Everything custom lives under **RF → RF Tools**; the stock **SubGHZ** app stays
+at the top level and is not duplicated.
+
+```
+RF → RF Tools
+  Car Keys            automotive decode/re-encode + rolling-code queue
+  Weather Station     live weather decode + .sub file decode
+  TPMS                monitor / relearn / bridge
+  Custom Remotes      virtual keyfob builder + runner
+  Capture (Read)      RFScan decode-only
+  Capture RAW         RFScan raw capture
+  Repeater            capture + auto/manual replay, live RSSI
+  Bruteforce
+  Frequency Analyzer
+  Key Info
+  Rolling Codes
+  Add Manually
+  Signal Meter
+  Saved Signals
+  Radio Settings
+```
+
+Change history for this fork is in [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Car Keys
 
 Car Keys is the part that does not exist in stock Bruce. It ports the four
@@ -84,16 +110,26 @@ src/modules/rf/rft/
   rft_decode.cpp     Honda / Chrysler / Kia / Fiat decoders + summary
   rft_encode.cpp     Honda / Chrysler / Kia encoders (Fiat has none)
   rft_keyfile.cpp    .key text parse/serialize
-  rft_car.cpp        Car Keys UI, listening, save/log, replay list, settings
-  rft_tools.cpp      RF Tools menu, Key Info, Rolling Codes
+  rft_car.cpp        Car Keys UI, listening, save/log, replay list,
+                     rolling-code queue, settings
+  rft_tpms.cpp       TPMS monitor / relearn / bridge
+  rft_remote.cpp     Custom Remotes builder + runner
+  rft_tools.cpp      RF Tools menu, Key Info, Rolling Codes, Add Manually
 tests/rft_codec/     host-side round-trip / synthetic-frame regression test
 ```
 
 Integration points:
 
-- `src/core/menu_items/RFMenu.cpp` — new **RF Tools** entry.
-- `src/modules/rf/rf_subghz.{h,cpp}` — exported `rf_frequency_analyzer()` and
-  `rf_add_manually()` so the new menu reuses the tested screens.
+- `src/core/menu_items/RFMenu.cpp` — keeps standalone **SubGHZ** and adds the
+  **RF Tools** umbrella. Weather Station and Repeater are no longer duplicated
+  at the top level.
+- `src/modules/rf/rf_subghz.{h,cpp}` — exported `rf_frequency_analyzer()`,
+  `rf_add_manually()` and `rf_weather_station()` so RF Tools reuses the tested
+  screens.
+- `src/modules/rf/rf_repeater.{h,cpp}` and
+  `src/modules/rf/rf_weather_station.{h,cpp}` — called from RF Tools. Their
+  RSSI meters draw a background track, an outline and the real bar width, so a
+  quiet channel no longer looks full.
 
 ## Build and flash
 
@@ -130,26 +166,33 @@ The test builds the real `rft_decode.cpp` / `rft_encode.cpp` /
 
 Current result: **ALL PASS**.
 
-## Known limitations / on-device checklist
+## On-device status
 
-Real hardware was not available while this port was built, so the following
-must be checked on the T-Embed:
+Menu paths and UI flows below were verified on a LilyGO T-Embed CC1101 with the
+app flashed at `0x10000`:
 
 1. `RF → RF Tools` opens and every entry runs/returns cleanly.
-2. Car Keys listens through ambient noise for several minutes; heap stays
+2. Custom Remotes lists, builds, runs and deletes a remote without a reset; a
+   missing button `.sub` shows an error and returns to the button list.
+3. Car Keys listens through ambient noise for several minutes; heap stays
    stable and the screen keeps updating.
-3. Fiat: press lock/unlock at 433.92 MHz / AM650. Confirm the decode shows
-   `Fiat V2`, UID, `Btn`, `Cnt`, `Hop`, that `ck_*.sub` is written, and that
-   RAW replay transmits.
-4. Honda/Chrysler/Kia (if a fob is available): confirm the result offers
-   `Send decoded`, a `.key` companion appears, and repeated sends advance `Cnt`
-   by the configured increment.
-5. Replay list: confirm each entry sends at its own captured frequency and
-   returns to the list.
+4. Repeater / Weather Station / Frequency Analyzer show a real RSSI bar
+   (e.g. -82 dBm draws a short bar, not a full one).
+5. Car Keys replay list sends each entry at its own captured frequency.
 6. Delete replay list removes both `.sub` and `.key`.
+7. Rolling queue stores per-fob presses, plays the next entry, deletes it and
+   advances; duplicate presses are ignored.
+8. TPMS monitor decodes supported sensors; bridge repeats decoded frames.
 
-Fiat rolling-code generation, real-fob timing tolerance, and whether the
-rewritten Kia wire format matches a real Kia receiver are the open questions.
+Still open (needs a real signal / vehicle):
+
+- Fiat: confirm `Fiat V2` decode (UID/Btn/Cnt/Hop) and RAW replay on a real fob.
+- Honda/Chrysler/Kia: confirm `Send decoded` + `.key` and counter advance.
+- Kia wire format: the port uses a clean, self-consistent Manchester format; a
+  real Kia receiver has not been verified.
+- Fiat rolling-code generation is not possible (keyed Hop) — replay only.
+- TPMS FSK replay tolerance varies by sensor family.
+- AcuRite Ook650 live replay is inconsistent; short Ook270 captures work.
 
 ## Car Keys rolling-code queue
 

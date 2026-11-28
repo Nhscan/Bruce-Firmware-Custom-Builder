@@ -48,7 +48,7 @@ require 3/4 identical repeats to avoid false positives.
 
 1. Copy the Flipper folders (for example `Weather_stations`) to the SD card
    root.
-2. **RF → Weather Station → Decode .sub file**.
+2. **RF → RF Tools → Weather Station → Decode .sub file**.
 3. Browse to the file and select it.
 
 The app accepts RAW captures (`RAW_Data:`), including multi-line files. It

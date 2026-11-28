@@ -1,0 +1,134 @@
+# Changelog — RF Tools fork
+
+Changes made **in this fork** on top of stock Bruce. Upstream nightly changes
+are not duplicated here; each sync appears as a merge commit (see
+[`README.md`](README.md) for the current base).
+
+Branches: `main` and `bruce-rf-custom` are kept identical.
+Feature documentation: [`RF_TOOLS.md`](RF_TOOLS.md) · [`WEATHER_STATION.md`](WEATHER_STATION.md)
+Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
+
+---
+
+## 2026-11-28 — `e73e38e5` — RSSI meter fix + Custom Remotes stability
+
+### Fixed
+- **RSSI meter looked maxed out in Repeater, Weather Station and the Frequency
+  Analyzer.** The whole 122 px track was painted in `getColorVariation(priColor)`,
+  so on bright themes the empty part looked filled. It now draws a
+  background-colored track with a thin outline and fills only the real bar
+  width. The numeric dBm value was already correct.
+- **Custom Remotes could hang for a few seconds and drop back to the main
+  menu** on a slow or crowded SD card. The list no longer opens and parses
+  `remote.txt` for every folder; it lists folder names only, caps the scan at
+  40 folders / 3 s, and yields to the watchdog on each entry.
+- `remote.txt` reads are capped at 16 KB and 32 buttons, so a corrupt or
+  oversized file can no longer exhaust the heap.
+- Pending ESC/SEL presses are flushed after the scan, so a key event from
+  opening the menu can no longer close it immediately.
+
+### Verified
+- One test remote listed in **52 ms** (heap 133 KB), run menu opened, a missing
+  `.sub` showed an error and returned to the button list without a reset.
+- Repeater live RSSI read **-82 dBm** with a partial bar.
+
+---
+
+## 2026-11-28 — `cb2669a8` — sync with upstream nightly `1603cf3c`
+
+### Changed
+- Merged upstream `dev` (`1603cf3c`, BLE/Wi-Fi low-RAM and DMA fixes).
+  Conflict-free. `main` and `bruce-rf-custom` both point at the merge.
+- Rebuilt and flashed: app **4,764,608 B**, factory **4,830,144 B**, app
+  partition `0x4A0000`.
+
+---
+
+## 2026-11-28 — `f3063d51` — TPMS, Custom Remotes, rolling-code queue
+
+### Added
+- **RF Tools → TPMS**
+  - Monitor: Schrader / Ford / Renault / Citroën / Toyota, 2-FSK or OOK,
+    315 / 433.920 / 915 MHz; shows ID, pressure, temperature, flags, hits.
+  - Relearn: wheel-by-wheel (FL/FR/RL/RR) capture → replay workflow with
+    `/BruceRF/TPMS/relearn_log.txt`.
+  - Bridge: re-transmit decoded TPMS frames.
+- **RF Tools → Custom Remotes**
+  - Learn a button live, or add an existing `.sub`; label buttons
+    Lock/Unlock/Trunk/Panic/…
+  - Run the remote from a button menu, transmitting each button's `.sub`.
+  - Stored in `/BruceRF/Remotes/<name>/` (`remote.txt` + one `.sub` per button).
+- **Car Keys → rolling queue**
+  - Every capture offers **Add to rolling queue**; presses are stored per fob
+    under `/BruceRF/CarKeys/Rolling/<Protocol>_<Serial>/q_NNN.key`
+    (`.sub` too for Fiat, which has no encoder).
+  - **Play next** sends the exact captured frame (no counter bump), deletes it
+    and advances. Duplicate presses are ignored. **Delete next** / **Delete all**
+    are available.
+- `RF_TOOLS.md` sections for the three features above.
+
+### Hardware limits (documented, not bugs)
+- CC1101 cannot generate the 125 kHz LF activation signal, program an LF TPMS
+  sensor, or write a car ECU over OBD.
+- TPMS FSK replay is experimental and depends on the sensor family.
+- Fiat rolling frames are replay-only (Hop is keyed).
+
+---
+
+## 2026-11-28 — `b22e31ea` — RF menu consolidation
+
+### Changed
+- All custom apps now live in one place: **RF → RF Tools**.
+- Standalone **SubGHZ** app kept at the top level.
+- **Weather Station** and **Repeater** removed from the top level (no duplicate
+  entries); they are reachable only through **RF Tools**.
+- Removed the old **RF Tools (Custom)** BruceJS menu entry.
+
+---
+
+## 2026-11-25 — `e9f3a491` / `cfa40827` — partition + capture buffer
+
+### Changed
+- `custom_16Mb.csv`: app `0x4A0000` (4.85 MB), SPIFFS `0xB40000`. Needed for the
+  combined nightly + RF Tools/Weather image; stock app slot is 4.65 MB.
+- Restored the **2048-symbol** RMT capture buffer (up from 256) for Weather
+  Station, Car Keys and Repeater so long FSK/keyless frames are not truncated.
+
+---
+
+## 2026-11-25 — Weather Station hardening
+
+### Added / Fixed
+- AcuRite TXR family and LaCrosse TX141TH-Bv2 decoders, plus on-device
+  **Decode .sub file**.
+- Selectable **OOK270 / OOK650 / Manual** RX presets, applied in IDLE before RX.
+- Fixed the serial-debug freeze in the live loop.
+- Larger orange readings and live pulse diagnostics.
+- Host-side simulators: single-file, live-chunk and per-RAW-line decode tests.
+
+### Known issue
+- Long AcuRite **Ook650** `.sub` files decode offline reliably but live replay
+  is still inconsistent; short Ook270 captures work. Preset selector added to
+  work around it.
+
+---
+
+## 2026-11-16 — `05c0806f` — RF Tools suite + Car Keys
+
+### Added
+- Native **RF Tools** menu: Car Keys, Capture (Read/RAW), Repeater, Bruteforce,
+  Frequency Analyzer, Key Info, Rolling Codes, Add Manually, Signal Meter,
+  Saved Signals, Radio Settings.
+- Automotive decoders/encoders (Honda V1, Chrysler V0, Kia V1, Fiat V2),
+  `.key` snapshots, `car_log.txt`, replay list, archive to `Keys/`.
+- Host-side codec regression test (`tests/rft_codec`, all pass).
+
+---
+
+## 2026-11-12 — `1242bfd7` — native SubGHZ, Repeater, Weather Station
+
+### Added
+- Flipper-style **SubGHZ** app: Read / Read RAW, Saved, Add Manually,
+  Frequency Analyzer, Radio Settings.
+- **Repeater** with capture + auto/manual replay and live RSSI.
+- **Weather Station** live decode (first set: AcuRite-606TX, Nexus, Prologue).

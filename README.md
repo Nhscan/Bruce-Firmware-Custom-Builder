@@ -22,46 +22,98 @@ More custom devkit boards coming soon! Stay across our communities!
 
 ## :satellite: Custom Sub-GHz additions (this fork)
 
-This fork (built for the LilyGO T-Embed CC1101 Plus) adds a set of native,
-Flipper-Zero-style Sub-GHz apps on top of stock Bruce's existing RF engine:
+This fork is **stock Bruce nightly + a native RF Tools suite**, built and
+tested on the LilyGO T-Embed CC1101 and usable on other CC1101 boards.
+Everything below is native C++ — no BruceJS app, no script, no separate
+package.
 
-- **SubGHZ app** — a unified Sub-GHz menu:
-  - **Read / Read RAW** — decode-only or raw capture mode, selectable RX
-    modulation (OOK/ASK, 2-FSK, GFSK) and AGC/sensitivity profile, live RSSI
-    meter, custom or preset frequency entry.
-  - **Saved** — browse, rename, delete, and replay saved `.sub` files.
-  - **Add Manually** — generate a fixed-code or KeeLoq rolling-code signal
-    from scratch (protocol/manufacturer + key/serial/button), save and
-    test-transmit it immediately.
-  - **Frequency Analyzer** — scans a curated list of common ISM channels
-    (300-928 MHz), locks onto a real signal (filtering out persistent
-    interference), then attempts to capture and identify it, with
-    replay/save actions.
-  - **Radio Settings** — one shared settings screen (frequency, RX
-    bandwidth, AGC, scan band, repeat count, RX modulation, auto-save) that
-    drives every Sub-GHz screen above.
-- **Repeater** — capture a signal, auto-replay it (clean re-encode for
-  recognized protocols, raw fallback otherwise), with full settings
-  (frequency/BW/AGC/repeat count & delay/auto-repeat) and a live RSSI meter.
-- **RF Tools** — a native port of the Flipper RF Tools suite: Car Keys
-  (Honda V1 / Chrysler V0 / Kia V1 / Fiat V2 continuous decode, counter-aware
-  re-encode, RAW replay, `car_log.txt`), Key Info, Rolling Codes, Signal
-  Meter, Saved Signals, and a shared Radio Settings screen. See
-  [`RF_TOOLS.md`](RF_TOOLS.md) for the feature map, protocol notes, and the
-  host-side codec regression test.
-- **Weather Station** — native live decode for AcuRite-606TX, the AcuRite
-  TXR family (Tower/3n1/5n1/6045M/Atlas), Nexus/Nexus-TH, Prologue and
-  LaCrosse TX141TH-Bv2, plus an on-device **Decode .sub file** browser for
-  verifying Flipper captures. See [`WEATHER_STATION.md`](WEATHER_STATION.md).
-- Larger RMT capture buffer (2048 symbols, up from 256) so longer frames —
-  e.g. automotive FSK keyless-entry signals — aren't silently truncated.
-- **Nightly sync:** this branch is merged with upstream `dev` and also keeps
-  the native RF Tools / Weather Station suite.
-- **T-Embed partition note:** the combined nightly + RF Tools/Weather image is
-  larger than the stock 4.65 MB app slot, so `custom_16Mb.csv` now uses a
-  **4.85 MB** app partition (SPIFFS shrinks by 192 KB). Flashing a factory
-  image with this layout moves the SPIFFS offset, so internal LittleFS settings
-  reset once; files on the SD card are unaffected.
+> **Base:** upstream `dev` nightly (currently `1603cf3c`).
+> See [`CHANGELOG.md`](CHANGELOG.md) for every fork change and
+> [`RF_TOOLS.md`](RF_TOOLS.md) for the feature map, protocol notes and the
+> host-side codec regression test.
+
+The RF menu is consolidated: stock apps — including the standalone **SubGHZ**
+app — stay at the top level, and all custom apps live under **RF Tools**.
+
+```text
+RF
+├── SubGHZ                    Flipper-style Sub-GHz app
+│                             Read / Read RAW, Saved, Add Manually,
+│                             Frequency Analyzer, Radio Settings
+├── RF Tools
+│   ├── Car Keys              Honda V1 / Chrysler V0 / Kia V1 / Fiat V2
+│   │                         + per-fob rolling-code queue
+│   ├── Weather Station       AcuRite, Nexus, Prologue, LaCrosse
+│   ├── TPMS                  Monitor / Relearn / Bridge, 315·433.92·915 MHz
+│   ├── Custom Remotes        learn + assign + run a virtual keyfob
+│   ├── Capture (Read)
+│   ├── Capture RAW
+│   ├── Repeater              capture + auto/manual replay, live RSSI
+│   ├── Bruteforce
+│   ├── Frequency Analyzer
+│   ├── Key Info
+│   ├── Rolling Codes         capture a sequence, replay it in order
+│   ├── Add Manually
+│   ├── Signal Meter
+│   ├── Saved Signals
+│   └── Radio Settings        one shared freq/BW/AGC/repeat/counter/auto-save
+└── Scan/copy · ProtoPirate · Record RAW · Custom SubGhz · Spectrum ·
+    RSSI Spectrum · SquareWave Spec · Spectogram · Listen · Bruteforce ·
+    Jammer · Config
+```
+
+### Highlights
+
+- **Car Keys** — continuous decode of the four ProtoPirate automotive
+  protocols with counter-aware re-encode, RAW fallback and `car_log.txt`.
+  Every result can be pushed to a **per-fob rolling-code queue** that stores
+  each press in capture order and plays it back one at a time, deleting each
+  entry after it is sent.
+- **Custom Remotes** — build a virtual keyfob from captured signals: learn a
+  button live or pull in an existing `.sub`, label it Lock/Unlock/Trunk/…,
+  then run the remote and press buttons on screen.
+- **TPMS** — decode Schrader / Ford / Renault / Citroën / Toyota sensors, a
+  wheel-by-wheel relearn workflow (activation tool + replay while the car is
+  in learn mode), and a bridge mode that repeats decoded frames.
+- **Weather Station** — live decode for AcuRite-606TX, the AcuRite TXR family
+  (Tower/3n1/5n1/6045M/Atlas), Nexus/Nexus-TH, Prologue and LaCrosse
+  TX141TH-Bv2, plus an on-device **Decode .sub file** browser.
+  See [`WEATHER_STATION.md`](WEATHER_STATION.md).
+- **SubGHZ / Repeater / Analyzer** — 2048-symbol capture buffer (up from 256),
+  selectable OOK / 2-FSK RX presets, and an RSSI meter that draws a real
+  background track instead of a full-width colored bar.
+- **Nightly sync** — `main` and `bruce-rf-custom` are merged with upstream
+  `dev`; each sync is a merge commit, so upstream history stays intact.
+- **T-Embed partition note** — the combined nightly + RF Tools image is larger
+  than the stock 4.65 MB app slot, so `custom_16Mb.csv` uses a **4.85 MB** app
+  partition (SPIFFS shrinks by 192 KB). Flashing a factory image with this
+  layout moves the SPIFFS offset, so internal LittleFS settings reset once;
+  files on the SD card are unaffected.
+
+### Build and flash this fork
+
+```powershell
+pio run -e lilygo-t-embed-cc1101
+```
+
+| Image | Path | Flash at |
+| --- | --- | --- |
+| Factory (full) | `Bruce-lilygo-t-embed-cc1101.bin` | `0x0` |
+| App only | `.pio/build/lilygo-t-embed-cc1101/firmware.bin` | `0x10000` |
+
+```powershell
+# app-only update (keeps NVS/SPIFFS)
+python -m esptool --chip esp32s3 --port COMx --baud 921600 write-flash 0x10000 `
+  .pio/build/lilygo-t-embed-cc1101/firmware.bin
+```
+
+Codec regression test:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests\rft_codec\run.ps1
+```
+
+See [`CHANGELOG.md`](CHANGELOG.md) for what changed in each build.
 
 ## :building_construction: How to install
 
