@@ -150,3 +150,79 @@ must be checked on the T-Embed:
 
 Fiat rolling-code generation, real-fob timing tolerance, and whether the
 rewritten Kia wire format matches a real Kia receiver are the open questions.
+
+## Car Keys rolling-code queue
+
+The result screen now has **Add to rolling queue**. Each fob is saved under:
+
+```
+/BruceRF/CarKeys/Rolling/<Protocol>_<Serial>/
+  q_001.key, q_002.key, ...
+  q_001.sub, ...          (Fiat only, because Fiat has no encoder)
+```
+
+- Duplicate presses with the same counter/key are ignored.
+- **Car Keys → Rolling queue** lists each fob with the number of queued presses.
+- **Play next** transmits the lowest-numbered capture exactly as recorded (no
+  counter increment), then deletes it and advances to the next.
+- **Delete next** discards one without sending; **Delete all** clears the fob queue.
+- Fiat entries replay their RAW `.sub`; Honda/Chrysler/Kia replay the encoded `.key`.
+
+## Custom Remotes
+
+**RF Tools → Custom Remotes** builds a virtual keyfob from captured signals:
+
+- **Learn a button** — listen, press the fob button, and save the RAW `.sub`
+  directly into the remote folder.
+- **Add from .sub file** — browse `/BruceRF` (or any folder) and copy an
+  existing `.sub`.
+- Label buttons as Lock, Unlock, Trunk, Panic, AUX, etc.; buttons are listed in
+  the saved remote.
+- **Run remote** transmits the selected button's `.sub` at its recorded
+  frequency and stays open for the next press.
+
+Storage:
+
+```
+/BruceRF/Remotes/<RemoteName>/
+  remote.txt
+  Lock.sub
+  Unlock.sub
+  ...
+```
+
+`remote.txt` is:
+
+```
+Filetype: Bruce RF Remote
+Version: 1
+Name: MyCar
+Button: Lock|Lock.sub
+Button: Unlock|Unlock.sub
+```
+
+The remote uses the RF Tools Radio Settings frequency when learning; picked
+`.sub` files keep their own recorded frequency.
+
+## TPMS
+
+**RF Tools → TPMS** has:
+
+- **TPMS Monitor (read)** — 2-FSK or OOK, 315/433.920/915 MHz; decodes
+  Schrader, Ford, Renault, Citroen and Toyota TPMS; shows ID, pressure,
+  temperature, flags and hit count.
+- **Relearn sensors to car** — wheel-by-wheel workflow:
+  1. Put the car in TPMS relearn mode.
+  2. Select a wheel (FL/FR/RL/RR).
+  3. Trigger the sensor with your TPMS activation tool.
+  4. **Capture sensor**, then **Replay to car**.
+  5. Repeat and **Save log line** (`/BruceRF/TPMS/relearn_log.txt`).
+- **Bridge** — re-transmits each decoded TPMS frame (enable in Monitor actions).
+
+Hardware limits: the CC1101 can receive/replay 315/433/915 MHz TPMS frames,
+but it **cannot generate the 125 kHz LF activation signal**, program/clone an
+LF TPMS sensor, or write the car ECU over OBD. Relearn therefore relies on your
+existing activation tool plus RF replay of the sensor ID while the car is
+learning. FSK replay is experimental and depends on the sensor family's
+deviation/data rate.
+

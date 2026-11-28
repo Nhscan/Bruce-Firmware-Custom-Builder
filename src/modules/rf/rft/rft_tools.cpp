@@ -495,6 +495,8 @@ void rf_tools_menu() {
     options = {
         {"Car Keys",           rf_car_keys             },
         {"Weather Station",    rf_weather_station      },
+        {"TPMS",                rf_tpms_menu            },
+        {"Custom Remotes",     rf_remote_menu           },
         {"Capture (Read)",     []() { RFScan scan; }   },
         {"Capture RAW",        []() { RFScan scan(true); }},
         {"Repeater",           rf_repeater             },

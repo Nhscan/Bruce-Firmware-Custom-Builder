@@ -91,3 +91,5 @@ void rft_radio_settings_menu();
 
 // --- RF Tools menu --------------------------------------------------------
 void rf_tools_menu();
+void rf_tpms_menu();
+void rf_remote_menu();

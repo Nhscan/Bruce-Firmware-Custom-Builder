@@ -602,6 +602,8 @@ void replay_list() {
     }
 }
 
+bool queue_add_capture(const RftFrame &frame, const std::vector<int> &raw);
+
 // Returns true when the user chose "listen again".
 bool car_listen_once() {
     tft.fillScreen(bruceConfig.bgColor);
@@ -701,11 +703,289 @@ bool car_listen_once() {
         if (p.length()) displaySuccess(base_name(p), true);
         else displayError("Archive failed", true);
     });
+    options.emplace_back("Add to rolling queue", [&]() {
+        if (queue_add_capture(frame, rawForFrame)) displaySuccess("Added to rolling queue", true);
+        else displayInfo("Already in queue (same press)", true);
+    });
     options.emplace_back("Listen again", [&]() { listenAgain = true; });
     options.emplace_back("Back", [&]() { listenAgain = false; });
     loopOptions(options, MENU_TYPE_SUBMENU, frame.protocolName());
 
     return listenAgain;
+}
+
+// ---------------------------------------------------------------------------
+// Rolling-code queue
+//
+// Each fob gets its own folder under /BruceRF/CarKeys/Rolling/<Protocol>_<ID>.
+// Every captured press is stored as q_NNN.key (plus q_NNN.sub for Fiat, which
+// has no encoder). "Play next" sends the lowest-numbered entry exactly as
+// captured, then deletes it so the next press is used next time.
+// ---------------------------------------------------------------------------
+
+String rolling_root() { return String(CAR_DIR) + "/Rolling"; }
+
+String rolling_fob_dir(const RftFrame &f) {
+    char buf[80];
+    snprintf(
+        buf,
+        sizeof(buf),
+        "%s/Rolling/%s_%08lX",
+        CAR_DIR,
+        proto_compact(f).c_str(),
+        (unsigned long)f.serial);
+    return String(buf);
+}
+
+bool ensure_rolling_dirs(FS *fs, const String &dir) {
+    if (!fs->exists(RFT_ROOT)) fs->mkdir(RFT_ROOT);
+    if (!fs->exists(CAR_DIR)) fs->mkdir(CAR_DIR);
+    if (!fs->exists(rolling_root())) fs->mkdir(rolling_root());
+    if (!fs->exists(dir)) return fs->mkdir(dir);
+    return true;
+}
+
+uint32_t next_queue_index(FS *fs, const String &dir) {
+    File d = fs->open(dir);
+    if (!d) return 1;
+    uint32_t highest = 0;
+    File e;
+    while ((e = d.openNextFile())) {
+        const String n = base_name(e.name());
+        if (n.startsWith("q_")) {
+            const uint32_t idx = (uint32_t)n.substring(2).toInt();
+            if (idx > highest) highest = idx;
+        }
+        e.close();
+    }
+    d.close();
+    return highest + 1;
+}
+
+int queue_count(FS *fs, const String &dir) {
+    File d = fs->open(dir);
+    if (!d) return 0;
+    int count = 0;
+    File e;
+    while ((e = d.openNextFile())) {
+        const String n = base_name(e.name());
+        if (n.startsWith("q_") && n.endsWith(".key")) count++;
+        e.close();
+    }
+    d.close();
+    return count;
+}
+
+String last_queue_key(FS *fs, const String &dir) {
+    uint32_t highest = 0;
+    File d = fs->open(dir);
+    if (!d) return "";
+    File e;
+    while ((e = d.openNextFile())) {
+        const String n = base_name(e.name());
+        if (n.startsWith("q_") && n.endsWith(".key")) {
+            const uint32_t idx = (uint32_t)n.substring(2).toInt();
+            if (idx > highest) highest = idx;
+        }
+        e.close();
+    }
+    d.close();
+    if (highest == 0) return "";
+    char name[32];
+    snprintf(name, sizeof(name), "q_%03lu.key", (unsigned long)highest);
+    return read_text(fs, dir + "/" + name);
+}
+
+bool queue_add_capture(const RftFrame &frame, const std::vector<int> &raw) {
+    FS *fs = nullptr;
+    if (!getFsStorage(fs) || fs == nullptr) return false;
+    const String dir = rolling_fob_dir(frame);
+    if (!ensure_rolling_dirs(fs, dir)) return false;
+
+    const String keyText = rft_key_text(frame, rftSettings.freq);
+    if (last_queue_key(fs, dir) == keyText) return false; // same press repeated
+
+    const uint32_t idx = next_queue_index(fs, dir);
+    char name[32];
+    snprintf(name, sizeof(name), "q_%03lu.key", (unsigned long)idx);
+    if (!write_text(fs, dir + "/" + name, keyText)) return false;
+
+    if (!frame.hasEncoder()) {
+        snprintf(name, sizeof(name), "q_%03lu.sub", (unsigned long)idx);
+        write_text(fs, dir + "/" + name, raw_sub_text(raw, rftSettings.freq));
+    }
+    return true;
+}
+
+bool queue_next_path(FS *fs, const String &dir, String &keyPath, uint32_t &idx) {
+    File d = fs->open(dir);
+    if (!d) return false;
+    uint32_t lowest = 0;
+    File e;
+    while ((e = d.openNextFile())) {
+        const String n = base_name(e.name());
+        if (n.startsWith("q_") && n.endsWith(".key")) {
+            const uint32_t i = (uint32_t)n.substring(2).toInt();
+            if (lowest == 0 || i < lowest) lowest = i;
+        }
+        e.close();
+    }
+    d.close();
+    if (lowest == 0) return false;
+    char name[32];
+    snprintf(name, sizeof(name), "q_%03lu.key", (unsigned long)lowest);
+    keyPath = dir + "/" + name;
+    idx = lowest;
+    return true;
+}
+
+void queue_delete_entry(FS *fs, const String &dir, uint32_t idx) {
+    char name[32];
+    snprintf(name, sizeof(name), "/q_%03lu.key", (unsigned long)idx);
+    const String keyPath = dir + name;
+    if (fs->exists(keyPath)) fs->remove(keyPath);
+    snprintf(name, sizeof(name), "/q_%03lu.sub", (unsigned long)idx);
+    const String subPath = dir + name;
+    if (fs->exists(subPath)) fs->remove(subPath);
+}
+
+// Sends exactly the captured frame (no counter bump) and consumes it on success.
+bool rolling_play_next(FS *fs, const String &dir) {
+    String keyPath;
+    uint32_t idx = 0;
+    if (!queue_next_path(fs, dir, keyPath, idx)) {
+        displayInfo("Queue is empty", true);
+        return false;
+    }
+
+    RftFrame f;
+    if (!rft_parse_key(read_text(fs, keyPath), f)) {
+        displayError("Bad queue entry", true);
+        return false;
+    }
+
+    bool sent = false;
+    if (f.proto == RftProto::FiatV2) {
+        char name[32];
+        snprintf(name, sizeof(name), "/q_%03lu.sub", (unsigned long)idx);
+        const String subPath = dir + name;
+        const String text = read_text(fs, subPath);
+        const int at = text.indexOf("RAW_Data:");
+        if (at >= 0) {
+            const int nl = text.indexOf('\n', at);
+            const std::vector<int> raw =
+                parse_raw_data(text.substring(at + 9, nl < 0 ? text.length() : nl));
+            sent = send_pulses(raw, rftSettings.repeat, rftSettings.freq);
+        }
+    } else {
+        std::vector<int> pulses;
+        if (rft_encode(f, pulses)) {
+            sent = send_pulses(pulses, rftSettings.repeat, rftSettings.freq);
+        }
+    }
+
+    if (!sent) {
+        displayError("Send failed - entry kept", true);
+        return false;
+    }
+    queue_delete_entry(fs, dir, idx);
+    const int left = queue_count(fs, dir);
+    displaySuccess("Sent - " + String(left) + " left", true);
+    return true;
+}
+
+void rolling_queue_fob_menu(FS *fs, const String &dir) {
+    while (true) {
+        const int left = queue_count(fs, dir);
+        int action = 0;
+        options = {
+            {"Play next (" + String(left) + " left)", [&]() { action = 1; }},
+            {"Delete next", [&]() { action = 2; }},
+            {"Delete all", [&]() { action = 3; }},
+            {"Back", [&]() { action = 0; }},
+        };
+        loopOptions(options, MENU_TYPE_SUBMENU, base_name(dir).c_str());
+        if (action == 0) return;
+        if (action == 1) {
+            rolling_play_next(fs, dir);
+        } else if (action == 2) {
+            String keyPath;
+            uint32_t idx = 0;
+            if (queue_next_path(fs, dir, keyPath, idx)) {
+                queue_delete_entry(fs, dir, idx);
+                displaySuccess("Deleted next", true);
+            }
+        } else if (action == 3) {
+            int confirm = 0;
+            options = {
+                {"Delete all queued presses", [&]() { confirm = 1; }},
+                {"Cancel", [&]() { confirm = 0; }},
+            };
+            loopOptions(options, MENU_TYPE_REGULAR, "Delete all?");
+            if (confirm == 1) {
+                File d = fs->open(dir);
+                if (d) {
+                    std::vector<String> victims;
+                    File e;
+                    while ((e = d.openNextFile())) {
+                        const String n = base_name(e.name());
+                        if (n.startsWith("q_")) victims.push_back(dir + "/" + n);
+                        e.close();
+                    }
+                    d.close();
+                    for (auto &p : victims) fs->remove(p);
+                }
+                displaySuccess("Queue cleared", true);
+            }
+        }
+    }
+}
+
+void rolling_queue_menu() {
+    FS *fs = nullptr;
+    if (!getFsStorage(fs) || fs == nullptr) return;
+    if (!fs->exists(rolling_root())) {
+        displayInfo("No rolling queue yet", true);
+        return;
+    }
+
+    while (true) {
+        struct FobEntry {
+            String dir;
+            String label;
+        };
+        std::vector<FobEntry> fobs;
+        File d = fs->open(rolling_root());
+        if (d) {
+            File e;
+            while ((e = d.openNextFile())) {
+                if (e.isDirectory()) {
+                    const String n = base_name(e.name());
+                    const int count = queue_count(fs, String(rolling_root()) + "/" + n);
+                    if (count > 0) {
+                        fobs.push_back({String(rolling_root()) + "/" + n, n + " (" + String(count) + ")"});
+                    }
+                }
+                e.close();
+            }
+            d.close();
+        }
+
+        if (fobs.empty()) {
+            displayInfo("No queued presses", true);
+            return;
+        }
+
+        int sel = -1;
+        options = {};
+        for (size_t i = 0; i < fobs.size(); i++) {
+            options.emplace_back(fobs[i].label, [&sel, i]() { sel = (int)i; });
+        }
+        options.emplace_back("Back", [&sel]() { sel = -1; });
+        loopOptions(options, MENU_TYPE_SUBMENU, "Rolling queue");
+        if (sel < 0) return;
+        rolling_queue_fob_menu(fs, fobs[sel].dir);
+    }
 }
 
 } // namespace
@@ -813,6 +1093,7 @@ void rf_car_keys() {
         options = {
             {"Listen / Capture", [&]() { choice = 1; }},
             {"Replay list (" + String(replayCount) + ")", [&]() { choice = 2; }},
+            {"Rolling queue", [&]() { choice = 5; }},
             {"Delete replay list", [&]() { choice = 3; }},
             {"Radio settings", [&]() { choice = 4; }},
             {"Back", [&]() { choice = 0; }},
@@ -828,6 +1109,8 @@ void rf_car_keys() {
             replay_delete_all();
         } else if (choice == 4) {
             rft_radio_settings_menu();
+        } else if (choice == 5) {
+            rolling_queue_menu();
         }
     }
 }
