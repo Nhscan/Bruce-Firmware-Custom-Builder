@@ -727,11 +727,6 @@ void weather_live() {
 } // namespace
 
 void rf_weather_station() {
-#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT
-    // Never let a full USB-CDC TX buffer block the UI/weather loop. Without
-    // this, a debug build with no host reading can freeze the app mid-print.
-    Serial.setTxTimeoutMs(0);
-#endif
     settings_load();
 
     while (true) {
@@ -744,8 +739,19 @@ void rf_weather_station() {
         };
         loopOptions(options, MENU_TYPE_SUBMENU, "Weather Station");
         if (choice == 0) return;
-        if (choice == 1) weather_live();
-        else if (choice == 2) decode_file_menu();
+        if (choice == 1) {
+#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT
+            // The live loop logs heavily; a full USB-CDC TX buffer must not
+            // freeze it when no host is reading. Restore the default (100 ms)
+            // afterwards: leaving it at 0 makes every later write drop bytes
+            // once the ring is full, which truncates the serial CLI output.
+            Serial.setTxTimeoutMs(0);
+#endif
+            weather_live();
+#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT
+            Serial.setTxTimeoutMs(100);
+#endif
+        } else if (choice == 2) decode_file_menu();
         else if (choice == 3) settings_menu();
     }
 }
