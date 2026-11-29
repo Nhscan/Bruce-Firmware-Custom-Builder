@@ -10,9 +10,39 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 
 ## Releases
 
+- **v1.0.1-rf-tools** (2026-11-29) — display fixes (`tft_logger` numeric print,
+  Weather Station serial TX timeout), screenshot tool + gallery, repo renamed to
+  `bruce-firmware-RFtools`.
 - **v1.0-rf-tools** (2026-11-28) — first tagged build: upstream `1603cf3c`
   plus all RF Tools work through `e73e38e5`. Assets: factory image (flash at
   `0x0`) and app-only image (flash at `0x10000`).
+
+---
+
+## 2026-11-29 — display fixes + real screenshots
+
+### Fixed
+- **Numbers on screen were broken.** `tft_logger` declares its own `print`
+  overloads, which hide the Arduino `Print` ones. Without default `base` /
+  `digits` arguments, `tft.print(rssi)` bound to `print(char)` and drew a single
+  character (or nothing for 0). RSSI, edge counts and other single integers were
+  affected. Added the Arduino defaults so the numeric overloads are selected.
+- **Weather Station left the serial port non-blocking.**
+  `Serial.setTxTimeoutMs(0)` was set on entry and never restored, so after
+  visiting the app every later write could drop bytes when the TX ring filled
+  (truncated `optionsJSON`, flaky CLI). It now applies only to the live loop and
+  is restored to 100 ms on exit.
+
+### Added
+- `tools/screen_capture` — rebuilds the real UI from the TFT async-serial draw
+  log and navigates menus by label; used for the screenshots.
+- `docs/screenshots` — 13 captures: RF menu, RF Tools, Car Keys, listen,
+  Weather Station, live weather, TPMS, relearn, Custom Remotes, Repeater,
+  Frequency Analyzer, Radio Settings, SubGHZ.
+
+### Changed
+- Repository renamed `bruce-firmware-customRF` → `bruce-firmware-RFtools`
+  (GitHub redirects the old URL). README download link updated.
 
 ---
 
