@@ -57,6 +57,15 @@ header pointing back to this document.
   `src/modules/rf/protocols/rf_decoder.{h,cpp}`,
   `src/modules/rf/protocols/rf_encoder.{h,cpp}`.
 
+## Infrared
+
+### Flipper Zero IR TV library - GPL-3.0-or-later
+- Upstream: <https://github.com/flipperdevices/flipperzero-firmware>
+- License: GNU General Public License v3.0
+- Copyright (C) Flipper Devices Inc. and the flipperzero-firmware contributors.
+- Used by: the universal TV power codes (`Power` entries, parsed and raw) in
+  `src/modules/ir/tvbgone_usa.h`, used by the built-in TV-B-Gone "USA" mode.
+
 ## ProtoPirate vehicle protocols and optional JavaScript app
 
 - Upstream: <https://github.com/RocketGod-git/ProtoPirate>, version 4.0,

@@ -14,6 +14,8 @@ Distributed under Creative Commons 2.5 -- Attribution & Share Alike
 
 #include "TV-B-Gone.h"
 #include "WORLD_IR_CODES.h"
+#include "custom_ir.h"
+#include "tvbgone_usa.h"
 #include "core/display.h"
 #include "core/mykeyboard.h"
 #include "core/sd_functions.h"
@@ -28,9 +30,8 @@ Distributed under Creative Commons 2.5 -- Attribution & Share Alike
 // POWER CODES EU is for Europe, Middle East, Australia, New Zealand, and some countries in Africa and South
 // America NA is for North America, Asia, and the rest of the world not covered by EU
 
-// Two regions!
-#define NA 1 // set by a HIGH on REGIONSWITCH pin
-#define EU 0 // set by a LOW on REGIONSWITCH pin
+// The universal USA list is the primary path; Europe keeps the legacy EU
+// database.
 
 // set define to 0 to turn off debug output
 #define DEBUG 0
@@ -88,7 +89,6 @@ uint8_t read_bits(uint8_t count) {
 
 uint16_t ontime, offtime;
 uint8_t i, num_codes;
-uint8_t region;
 
 // Microsecond delay using NOPs - keeps timing tight without blocking RTOS
 void delay_ten_us(uint16_t us) {
@@ -235,6 +235,43 @@ void sendRawCodeBatch(const RawIrCode *const *codes, uint8_t count, IRsend &irse
     progressHandler(count, count);
 }
 
+// Send the universal USA TV power list: every known brand, parsed protocols
+// first (Samsung/LG/Sony/...), then the raw captures.
+void sendUsaPowerCodes() {
+    const uint16_t total = tvbg_parsed_count + tvbg_raw_count;
+    uint16_t sent = 0;
+
+    for (uint16_t i = 0; i < tvbg_parsed_count; i++) {
+        if (check(EscPress) || returnToMenu) return;
+        IRCode code;
+        code.type = "parsed";
+        code.protocol = tvbg_parsed[i].protocol;
+        code.address = tvbg_parsed[i].address;
+        code.command = tvbg_parsed[i].command;
+        sendIRCommand(&code, true);
+        sendIRCommand(&code, true); // second frame: many TVs need a repeat
+        sent++;
+        if (sent % 5 == 0) progressHandler(sent, total, "TV-B-Gone");
+        delay(60);
+    }
+
+    for (uint16_t i = 0; i < tvbg_raw_count; i++) {
+        if (check(EscPress) || returnToMenu) return;
+        String raw;
+        raw.reserve(tvbg_raw[i].len * 5);
+        for (uint16_t k = 0; k < tvbg_raw[i].len; k++) {
+            raw += String(tvbg_raw[i].data[k]);
+            raw += ' ';
+        }
+        sendRawCommand(tvbg_raw[i].freq, raw, true);
+        sendRawCommand(tvbg_raw[i].freq, raw, true);
+        sent++;
+        if (sent % 5 == 0) progressHandler(sent, total, "TV-B-Gone");
+        delay(60);
+    }
+    progressHandler(total, total, "TV-B-Gone");
+}
+
 void StartTvBGone() {
     if (!init_ir_tx_mutex()) {
         displayRedStripe("Mutex init failed");
@@ -251,39 +288,38 @@ void StartTvBGone() {
     irsend.begin();
     setup_ir_pin(bruceConfigPins.irTx, OUTPUT);
 
-    // determine region
+    // Region: USA uses the full universal power list, Europe keeps the
+    // legacy EU database.
+    bool usa = true;
     options = {
-        {"Region NA", [&]() { region = NA; }},
-        {"Region EU", [&]() { region = EU; }},
+        {"USA",    [&]() { usa = true; }},
+        {"Europe", [&]() { usa = false; }},
     };
     addOptionToMainMenu();
 
     loopOptions(options);
 
     if (!returnToMenu) {
-        bool endingEarly = false;
-
         check(SelPress);
 
-        // Send region-specific codes
-        if (region == NA) {
-            displayTextLine("Sending NA codes...");
-            sendParsedCodeBatch(NApowerCodes, num_NAcodes, irsend);
+        if (usa) {
+            displayTextLine("Sending USA codes...");
+            sendUsaPowerCodes();
         } else {
             displayTextLine("Sending EU codes...");
             sendParsedCodeBatch(EUpowerCodes, num_EUcodes, irsend);
-        }
 
-        // Send universal parsed codes if user didn't stop
-        if (!returnToMenu) {
-            displayTextLine("Sending universal parsed codes...");
-            sendParsedCodeBatch(UniversalParsedCodes, num_UniversalParsedCodes, irsend);
-        }
+            // Send universal parsed codes if user didn't stop
+            if (!returnToMenu) {
+                displayTextLine("Sending universal parsed codes...");
+                sendParsedCodeBatch(UniversalParsedCodes, num_UniversalParsedCodes, irsend);
+            }
 
-        // Send universal raw codes if user didn't stop
-        if (!returnToMenu) {
-            displayTextLine("Sending universal raw codes...");
-            sendRawCodeBatch(UniversalRawCodes, num_UniversalRawCodes, irsend);
+            // Send universal raw codes if user didn't stop
+            if (!returnToMenu) {
+                displayTextLine("Sending universal raw codes...");
+                sendRawCodeBatch(UniversalRawCodes, num_UniversalRawCodes, irsend);
+            }
         }
 
         // Ensure final progress is shown
