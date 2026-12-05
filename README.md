@@ -27,7 +27,7 @@ tested on the LilyGO T-Embed CC1101 and usable on other CC1101 boards.
 Everything below is native C++ — no BruceJS app, no script, no separate
 package.
 
-> **Base:** upstream `dev` nightly (currently `1603cf3c`).
+> **Base:** upstream `dev` nightly (currently `872679ce`).
 > See [`CHANGELOG.md`](CHANGELOG.md) for every fork change and
 > [`RF_TOOLS.md`](RF_TOOLS.md) for the feature map, protocol notes and the
 > host-side codec regression test.
@@ -88,6 +88,10 @@ RF
   background track instead of a full-width colored bar.
 - **Nightly sync** — `main` and `bruce-rf-custom` are merged with upstream
   `dev`; each sync is a merge commit, so upstream history stays intact.
+- **TV-B-Gone** — **IR → TV-B-Gone** now has **USA** and **Europe**. USA cycles
+  the full universal power list (Samsung, LG, Sony, NEC/NECext, RC5/RC6,
+  Kaseikyo, SIRC and raw captures), so modern US sets are covered; each code is
+  sent twice and Back stops the run. Europe keeps the legacy EU table.
 - **Display fixes** — a print-overload bug that collapsed single integers to one
   character (RSSI, edge counts, timers) is fixed, and Weather Station restores
   the USB serial TX timeout when you leave it.

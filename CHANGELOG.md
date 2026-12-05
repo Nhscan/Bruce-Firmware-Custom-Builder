@@ -19,6 +19,29 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 
 ---
 
+## 2026-12-04 — TV-B-Gone USA + upstream sync `872679ce`
+
+### Added
+- **IR → TV-B-Gone → USA** sends the full universal TV power list (137 parsed +
+  179 raw codes) instead of the old North America table: Samsung, LG, Sony,
+  NEC/NECext, RC5/RC6, Kaseikyo, SIRC and raw captures. Each code is sent twice
+  with a short gap; Back stops the run.
+- Codes are derived from the Flipper IR TV library; attribution added to
+  `THIRD_PARTY.md`.
+
+### Changed
+- TV-B-Gone menu is now **USA** / **Europe**. The redundant "Region NA" entry and
+  the interim "Flipper list" label are gone; USA is the full list and Europe
+  keeps the legacy EU table.
+- Synced with upstream `dev` at `872679ce` (16 commits: e-paper boards, CYD
+  colour fix, NRF24 pin fix, Ninebot Esc, KeeLoq serial load, touch/settings
+  fixes, headless WebUI). Conflict-free; submodules updated.
+
+### Verified
+- USA mode turns off a Samsung TV (the Samsung power code is early in the list).
+
+---
+
 ## 2026-11-29 — display fixes + real screenshots
 
 ### Fixed
