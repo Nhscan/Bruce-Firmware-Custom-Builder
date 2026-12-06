@@ -102,11 +102,12 @@ The workflow publishes the **merged factory image** produced by `build.py`
    - `npx wrangler secret put GITHUB_TOKEN` (the PAT).
    - Optional: `npx wrangler secret put TURNSTILE_SECRET`.
    - `npx wrangler deploy`.
-4. Cloudflare Pages: deploy `builder/web` as the site. Route the Worker at
-   `https://computerfreek.com/api/*` (or set `API_BASE` in `web/app.js` to a
-   separate `api.` host).
-5. Turnstile: create a widget, put the site key in `web/app.js`
-   (`TURNSTILE_SITE_KEY`) and the secret in the Worker.
+4. Cloudflare Pages: deploy `builder/web` as the site (no build command,
+   output directory `.`). If the Worker is on its own hostname, set
+   `window.BRUCE_API_BASE` in `builder/web/config.js`; otherwise route
+   `/api/*` to the Worker on the same hostname.
+5. Turnstile: create a widget and put the site key in
+   `builder/web/config.js` (`window.TURNSTILE_SITE_KEY`), secret in the Worker.
 6. Web Serial requires **HTTPS** and Chrome/Edge on desktop. Android is a
    download-only path for now.
 

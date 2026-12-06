@@ -26,16 +26,20 @@ Runtime dependencies are loaded from CDNs only:
 
 ## Configuration
 
-All configuration lives at the top of `app.js`:
+Deployment settings live in `config.js`, which is loaded before `app.js`:
 
-| Constant | Default | Meaning |
+```js
+// Same-origin Worker (default): leave commented out.
+// window.BRUCE_API_BASE = "https://api.example.com";
+// window.TURNSTILE_SITE_KEY = "0x4AAAAAAA...";
+```
+
+| Setting | Default | Meaning |
 | --- | --- | --- |
-| `API_BASE` | `"/api"` | Base URL of the Worker API. Change it if the API is on another origin (the Worker must then allow CORS). |
-| `TURNSTILE_SITE_KEY` | `""` | Cloudflare Turnstile **site** key. Leave empty to skip Turnstile entirely. Put the matching secret key in the Worker, never here. |
+| `window.BRUCE_API_BASE` | `"/api"` | Base URL of the Worker API. Set it when the API is on another origin (the Worker must then allow CORS). |
+| `window.TURNSTILE_SITE_KEY` | `""` | Cloudflare Turnstile **site** key. Leave empty to skip Turnstile entirely. Put the matching secret key in the Worker, never here. |
 
-There is also a `TODO` next to `TURNSTILE_SITE_KEY`. If you prefer to inject the key
-from another script, define `window.TURNSTILE_SITE_KEY` before `app.js` runs; the
-constant takes precedence when both are set.
+You never need to edit `app.js` for a normal deployment.
 
 The page fetches `./boards.json` and `./apps.json` relative to `index.html`.
 

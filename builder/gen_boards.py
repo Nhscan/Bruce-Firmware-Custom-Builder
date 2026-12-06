@@ -26,16 +26,25 @@ def envs_from(path: Path):
 
 
 def board_mcu(board):
-    """Read the MCU from the installed PlatformIO board description when available."""
+    """Read the MCU from a board description, project-local first.
+
+    This fork keeps its board definitions in `boards/_jsonfiles`, so the
+    PlatformIO platform directory alone is not enough.
+    """
+    candidates = [ROOT / "boards" / "_jsonfiles" / (board + ".json")]
     home = Path.home() / ".platformio" / "platforms"
     if home.is_dir():
         for boards_dir in home.glob("*/boards"):
-            candidate = boards_dir / (board + ".json")
-            if candidate.is_file():
-                try:
-                    return json.loads(candidate.read_text(encoding="utf-8")).get("mcu", "")
-                except Exception:
-                    return ""
+            candidates.append(boards_dir / (board + ".json"))
+    for candidate in candidates:
+        if not candidate.is_file():
+            continue
+        try:
+            mcu = json.loads(candidate.read_text(encoding="utf-8")).get("mcu", "")
+        except Exception:
+            continue
+        if mcu:
+            return mcu
     return ""
 
 
