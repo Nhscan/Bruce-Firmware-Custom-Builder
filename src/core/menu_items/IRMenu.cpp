@@ -6,7 +6,10 @@
 #include "modules/ir/custom_ir.h"
 #include "modules/ir/ir_jammer.h"
 #include "modules/ir/ir_read.h"
+#include "app_flags.h"
+#if BRUCE_APP_IR_REMOTES
 #include "modules/ir/ir_remote.h"
+#endif
 #if defined(ARDUINO_M5STICK_S3)
 #include <M5Unified.h>
 #endif
@@ -17,7 +20,9 @@ void IRMenu::optionsMenu() {
 #endif
     options = {
         {"TV-B-Gone", StartTvBGone              },
+#if BRUCE_APP_IR_REMOTES
         {"Remotes",   ir_remote_menu            },
+#endif
         {"Custom IR", otherIRcodes              },
         {"IR Read",   [=]() { IrRead(); }       },
 #if !defined(LITE_VERSION)

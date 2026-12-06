@@ -1,0 +1,109 @@
+name: Custom firmware builder
+
+on:
+  workflow_dispatch:
+    inputs:
+      board:
+        description: "PlatformIO env (builder/boards.json)"
+        required: true
+        type: string
+      apps:
+        description: "Comma separated app ids, or all"
+        required: true
+        default: "all"
+        type: string
+      branch:
+        description: "main or bruce-rf-custom"
+        required: true
+        default: "main"
+        type: string
+      request_id:
+        description: "Unique request id from the builder"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: custom-builder-${{ inputs.request_id }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Validate branch
+        run: |
+          case "${{ inputs.branch }}" in
+            main|bruce-rf-custom) ;;
+            *) echo "Invalid branch"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          submodules: recursive
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PlatformIO
+        run: pip install -U platformio
+
+      - name: Validate selection
+        id: validate
+        env:
+          BOARD: ${{ inputs.board }}
+          APPS: ${{ inputs.apps }}
+        run: python builder/validate_build.py
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini', 'boards/**/*.ini', '.gitmodules') }}
+          restore-keys: |
+            pio-${{ runner.os }}-
+
+      - name: Build firmware
+        env:
+          PLATFORMIO_BUILD_FLAGS: ${{ steps.validate.outputs.flags }}
+        run: pio run -e "${{ inputs.board }}"
+
+      - name: Collect image
+        env:
+          BOARD: ${{ inputs.board }}
+          APPS: ${{ steps.validate.outputs.apps }}
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          mkdir -p out
+          bin=$(ls -1 Bruce-*.bin 2>/dev/null | head -n1 || true)
+          if [ -z "$bin" ]; then
+            bin=".pio/build/${BOARD}/firmware.bin"
+          fi
+          cp "$bin" out/firmware.bin
+          cp builder/apps.json out/apps.json 2>/dev/null || true
+          python - <<'PY'
+          import json, os
+          size = os.path.getsize("out/firmware.bin")
+          info = {
+              "board": os.environ["BOARD"],
+              "apps": os.environ["APPS"],
+              "branch": os.environ["BRANCH"],
+              "size": size,
+          }
+          with open("out/build-info.json", "w", encoding="utf-8") as f:
+              json.dump(info, f, indent=2)
+          PY
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ inputs.request_id }}
+          path: out/
+          retention-days: 3
+          if-no-files-found: error

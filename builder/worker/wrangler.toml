@@ -1,0 +1,26 @@
+name = "bruce-custom-builder"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+# Create with: npx wrangler kv namespace create QUOTA
+# Then replace the placeholder id below with the returned namespace id.
+[[kv_namespaces]]
+binding = "QUOTA"
+id = "00000000000000000000000000000000"
+
+[vars]
+# The repository that contains .github/workflows/custom-builder.yml.
+GITHUB_REPO = "Nhscan/Bruce-Firmware-Custom-Builder"
+
+# Set to your static site origin in production (no trailing slash), e.g.
+# "https://builder.example.com". "*" is intended for local development only.
+ALLOWED_ORIGIN = "*"
+
+# Optional overrides. The Worker also has these defaults built in.
+BOARDS_URL = "https://raw.githubusercontent.com/Nhscan/Bruce-Firmware-Custom-Builder/main/builder/boards.json"
+APPS_URL = "https://raw.githubusercontent.com/Nhscan/Bruce-Firmware-Custom-Builder/main/builder/apps.json"
+
+# Secrets are NOT stored here. Set them with:
+#   npx wrangler secret put GITHUB_TOKEN
+#   npx wrangler secret put TURNSTILE_SECRET   # optional

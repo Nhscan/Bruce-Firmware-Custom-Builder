@@ -31,3 +31,9 @@ __pycache__/
 
 # pioarduino component manager
 src/idf_component.yml
+
+# Custom builder local files
+builder/worker/.dev.vars
+builder/worker/.wrangler/
+builder/worker/node_modules/
+builder/web/node_modules/

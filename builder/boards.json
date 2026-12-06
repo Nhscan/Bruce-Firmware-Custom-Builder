@@ -1,0 +1,326 @@
+[
+  {
+    "env": "arduino-nesso-n1",
+    "label": "Arduino Nesso N1",
+    "board": "esp32c6",
+    "chipFamily": "ESP32-C6"
+  },
+  {
+    "env": "elecrow-advance-35-s3",
+    "label": "Elecrow Advance 35 S3",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "ES3C28P",
+    "label": "Es3c28p",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "esp-wroom32-ili9341",
+    "label": "ESP Wroom32 Ili9341",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "esp-wroom32-st7789",
+    "label": "ESP Wroom32 St7789",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "esp32-c5",
+    "label": "Esp32 C5",
+    "board": "esp32c5",
+    "chipFamily": "ESP32-C5"
+  },
+  {
+    "env": "esp32-s3-devkitc-1",
+    "label": "Esp32 S3 Devkitc 1",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "esp32-s3-n16r8-st7789v",
+    "label": "Esp32 S3 N16r8 St7789v",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "esp32s3-ili9341",
+    "label": "Esp32s3 Ili9341",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "esp32s3-st7789",
+    "label": "Esp32s3 St7789",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "fatalcore",
+    "label": "Fatalcore",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "freenove-fnk0103",
+    "label": "Freenove Fnk0103",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "Freenove-FNK0104AB",
+    "label": "Freenove Fnk0104ab",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilka",
+    "label": "Lilka",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t-deck-epd-pro",
+    "label": "Lilygo T Deck EPD PRO",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t-deck-pro",
+    "label": "Lilygo T Deck PRO",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t-display-c5",
+    "label": "Lilygo T Display C5",
+    "board": "esp32c5",
+    "chipFamily": "ESP32-C5"
+  },
+  {
+    "env": "lilygo-t-display-s3",
+    "label": "Lilygo T Display S3",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t-display-S3-pro",
+    "label": "Lilygo T Display S3 PRO",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t-display-ttgo",
+    "label": "Lilygo T Display Ttgo",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "lilygo-t-embed",
+    "label": "Lilygo T Embed",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t-embed-cc1101",
+    "label": "Lilygo T Embed Cc1101",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t-hmi",
+    "label": "Lilygo T HMI",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t-lora-pager",
+    "label": "Lilygo T Lora Pager",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t-watch-s3",
+    "label": "Lilygo T Watch S3",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t-watch-ultra",
+    "label": "Lilygo T Watch Ultra",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t4",
+    "label": "Lilygo T4",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "lilygo-t5-epaper-s3-pro",
+    "label": "Lilygo T5 Epaper S3 PRO",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "m5stack-atoms3",
+    "label": "M5stack Atoms3",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "m5stack-cardputer",
+    "label": "M5stack Cardputer",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "m5stack-core2",
+    "label": "M5stack Core2",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "m5stack-cores3",
+    "label": "M5stack Cores3",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "m5stack-cplus1_1",
+    "label": "M5stack Cplus1 1",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "m5stack-cplus2",
+    "label": "M5stack Cplus2",
+    "board": "esp32",
+    "chipFamily": "ESP32-S2"
+  },
+  {
+    "env": "m5stack-dinmeter",
+    "label": "M5stack Dinmeter",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "m5stack-paper-mono",
+    "label": "M5stack Paper Mono",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "m5stack-stackchan",
+    "label": "M5stack Stackchan",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "m5stack-sticks3",
+    "label": "M5stack Sticks3",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "m5stack-tab5",
+    "label": "M5stack Tab5",
+    "board": "esp32p4",
+    "chipFamily": "ESP32-P4"
+  },
+  {
+    "env": "Mako",
+    "label": "Mako",
+    "board": "esp32c5",
+    "chipFamily": "ESP32-C5"
+  },
+  {
+    "env": "Marauder-Mini",
+    "label": "Marauder Mini",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "Marauder-V4-V6",
+    "label": "Marauder V4 V6",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "Marauder-v7",
+    "label": "Marauder V7",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "nm-cyd-c5",
+    "label": "NM CYD C5",
+    "board": "esp32c5",
+    "chipFamily": "ESP32-C5"
+  },
+  {
+    "env": "Pebble",
+    "label": "Pebble",
+    "board": "esp32c5",
+    "chipFamily": "ESP32-C5"
+  },
+  {
+    "env": "Phantom_S024R",
+    "label": "Phantom S024r",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "reaper",
+    "label": "Reaper",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "S3_supermini_madara",
+    "label": "S3 Supermini Madara",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "seeedstudio-reterminal-sticky",
+    "label": "Seeedstudio Reterminal Sticky",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "seeedstudio-xiao-esp32s3",
+    "label": "Seeedstudio Xiao Esp32s3",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "smoochiee-board",
+    "label": "Smoochiee Board",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "waveshare-c5-35",
+    "label": "Waveshare C5 35",
+    "board": "esp32c5",
+    "chipFamily": "ESP32-C5"
+  },
+  {
+    "env": "waveshare-c5-tft",
+    "label": "Waveshare C5 TFT",
+    "board": "esp32c5",
+    "chipFamily": "ESP32-C5"
+  },
+  {
+    "env": "xk404",
+    "label": "Xk404",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  }
+]

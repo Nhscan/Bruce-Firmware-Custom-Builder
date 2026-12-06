@@ -3,44 +3,107 @@
 
 #include <MenuItemInterface.h>
 
+#include "app_flags.h"
+#if BRUCE_APP_BLE
 #include "menu_items/BleMenu.h"
+#endif
+#if BRUCE_APP_CLOCK
 #include "menu_items/ClockMenu.h"
+#endif
 #include "menu_items/ConfigMenu.h"
 #include "menu_items/ConnectMenu.h"
+#if BRUCE_APP_ETHERNET
 #include "menu_items/EthernetMenu.h"
+#endif
+#if BRUCE_APP_FM
 #include "menu_items/FMMenu.h"
+#endif
+#if BRUCE_APP_FILES
 #include "menu_items/FileMenu.h"
+#endif
+#if BRUCE_APP_GPS
 #include "menu_items/GpsMenu.h"
+#endif
+#if BRUCE_APP_IR
 #include "menu_items/IRMenu.h"
+#endif
+#if BRUCE_APP_LORA
 #include "menu_items/LoRaMenu.h"
+#endif
+#if BRUCE_APP_NRF24
 #include "menu_items/NRF24.h"
+#endif
+#if BRUCE_APP_OTHERS
 #include "menu_items/OthersMenu.h"
+#endif
+#if BRUCE_APP_RFID
 #include "menu_items/RFIDMenu.h"
+#endif
+#if BRUCE_APP_RF
 #include "menu_items/RFMenu.h"
+#endif
+#if BRUCE_APP_SCRIPTS
 #include "menu_items/ScriptsMenu.h"
+#endif
+#if BRUCE_APP_SMART_HOME
 #include "menu_items/SmartHomeMenu.h"
+#endif
+#if BRUCE_APP_WIFI
 #include "menu_items/WifiMenu.h"
+#endif
+#if BRUCE_APP_WIRE_TOOLS
 #include "menu_items/WireToolsMenu.h"
+#endif
 class MainMenu {
 public:
+#if BRUCE_APP_FILES
     FileMenu fileMenu;
+#endif
+#if BRUCE_APP_BLE
     BleMenu bleMenu;
+#endif
+#if BRUCE_APP_CLOCK
     ClockMenu clockMenu;
+#endif
     ConnectMenu connectMenu;
     ConfigMenu configMenu;
+#if BRUCE_APP_FM
     FMMenu fmMenu;
+#endif
+#if BRUCE_APP_GPS
     GpsMenu gpsMenu;
+#endif
+#if BRUCE_APP_IR
     IRMenu irMenu;
+#endif
+#if BRUCE_APP_NRF24
     NRF24Menu nrf24Menu;
+#endif
+#if BRUCE_APP_OTHERS
     OthersMenu othersMenu;
+#endif
+#if BRUCE_APP_RFID
     RFIDMenu rfidMenu;
+#endif
+#if BRUCE_APP_RF
     RFMenu rfMenu;
+#endif
+#if BRUCE_APP_SMART_HOME
     SmartHomeMenu smartHomeMenu;
+#endif
+#if BRUCE_APP_SCRIPTS
     ScriptsMenu scriptsMenu;
+#endif
+#if BRUCE_APP_WIFI
     WifiMenu wifiMenu;
-#if !defined(LITE_VERSION)
+#endif
+#if !defined(LITE_VERSION) && BRUCE_APP_LORA
     LoRaMenu loraMenu;
+#endif
+#if !defined(LITE_VERSION) && BRUCE_APP_ETHERNET
     EthernetMenu ethernetMenu;
+#endif
+#if !defined(LITE_VERSION) && BRUCE_APP_WIRE_TOOLS
     WireToolsMenu wireToolsMenu;
 #endif
 

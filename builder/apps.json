@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "apps": [
+    {
+      "id": "config",
+      "label": "Settings / Config",
+      "group": "Core",
+      "flag": null,
+      "locked": true,
+      "default": true,
+      "description": "Device settings, theme, brightness, pins, about. Always included."
+    },
+    {
+      "id": "wifi",
+      "label": "WiFi",
+      "group": "Core",
+      "flag": "BRUCE_APP_WIFI",
+      "default": true,
+      "description": "WiFi menu and stack. Required by Smart Home, WebUI, NTP and the App Store."
+    },
+    {
+      "id": "files",
+      "label": "Files / SD",
+      "group": "Core",
+      "flag": "BRUCE_APP_FILES",
+      "default": true,
+      "description": "SD card and LittleFS browser. Used by many apps to load and save files."
+    },
+    {
+      "id": "scripts",
+      "label": "JS Interpreter",
+      "group": "Core",
+      "flag": "BRUCE_APP_SCRIPTS",
+      "default": true,
+      "description": "JavaScript interpreter and App Store scripts."
+    },
+    {
+      "id": "clock",
+      "label": "Clock",
+      "group": "Stock",
+      "flag": "BRUCE_APP_CLOCK",
+      "default": true,
+      "description": "RTC clock, NTP time and alarms."
+    },
+    {
+      "id": "ble",
+      "label": "BLE",
+      "group": "Stock",
+      "flag": "BRUCE_APP_BLE",
+      "default": true,
+      "description": "Bluetooth scanning, spam, Bad BLE and BLE API."
+    },
+    {
+      "id": "rf",
+      "label": "RF (Sub-GHz)",
+      "group": "Stock",
+      "flag": "BRUCE_APP_RF",
+      "default": true,
+      "description": "Sub-GHz app, scanning, replay, spectrum, jammer and RF config."
+    },
+    {
+      "id": "ir",
+      "label": "IR",
+      "group": "Stock",
+      "flag": "BRUCE_APP_IR",
+      "default": true,
+      "description": "Infrared: TV-B-Gone, Custom IR, IR Read, IR Jammer."
+    },
+    {
+      "id": "nrf24",
+      "label": "NRF24",
+      "group": "Stock",
+      "flag": "BRUCE_APP_NRF24",
+      "default": true,
+      "description": "2.4 GHz NRF24 tools and spectrum."
+    },
+    {
+      "id": "lora",
+      "label": "LoRa",
+      "group": "Stock",
+      "flag": "BRUCE_APP_LORA",
+      "default": true,
+      "description": "LoRa radio tools."
+    },
+    {
+      "id": "fm",
+      "label": "FM Radio",
+      "group": "Stock",
+      "flag": "BRUCE_APP_FM",
+      "default": true,
+      "description": "FM broadcast, spectrum and traffic hijack. Skip it if you never use FM."
+    },
+    {
+      "id": "ethernet",
+      "label": "Ethernet / W5500",
+      "group": "Stock",
+      "flag": "BRUCE_APP_ETHERNET",
+      "default": true,
+      "description": "W5500 Ethernet tools."
+    },
+    {
+      "id": "gps",
+      "label": "GPS",
+      "group": "Stock",
+      "flag": "BRUCE_APP_GPS",
+      "default": true,
+      "description": "GPS tracker, wardriving and Wigle upload."
+    },
+    {
+      "id": "rfid",
+      "label": "RFID / NFC",
+      "group": "Stock",
+      "flag": "BRUCE_APP_RFID",
+      "default": true,
+      "description": "RFID/NFC read, write, clone and emulation."
+    },
+    {
+      "id": "others",
+      "label": "Others",
+      "group": "Stock",
+      "flag": "BRUCE_APP_OTHERS",
+      "default": true,
+      "description": "QRCodes, Megalodon, BadUSB, iButton, microphone and more."
+    },
+    {
+      "id": "wire_tools",
+      "label": "Wire Tools",
+      "group": "Stock",
+      "flag": "BRUCE_APP_WIRE_TOOLS",
+      "default": true,
+      "description": "UART, I2C, SPI, JTAG and multimeter tools."
+    },
+    {
+      "id": "rf_tools",
+      "label": "RF Tools",
+      "group": "Bruce fork",
+      "flag": "BRUCE_APP_RF_TOOLS",
+      "default": true,
+      "requires": [
+        "rf"
+      ],
+      "description": "Car Keys, TPMS, Weather Station, Custom Remotes, Repeater and RF utilities."
+    },
+    {
+      "id": "ir_remotes",
+      "label": "IR Remotes",
+      "group": "Bruce fork",
+      "flag": "BRUCE_APP_IR_REMOTES",
+      "default": true,
+      "requires": [
+        "ir"
+      ],
+      "description": "27 premade TV/projector remotes plus SD .ir loading."
+    },
+    {
+      "id": "smart_home",
+      "label": "Smart Home (Home Assistant)",
+      "group": "Bruce fork",
+      "flag": "BRUCE_APP_SMART_HOME",
+      "default": true,
+      "requires": [
+        "wifi"
+      ],
+      "description": "Home Assistant lights, switches and sensors over WiFi."
+    }
+  ],
+  "profiles": [
+    {
+      "id": "base",
+      "label": "Base (recommended)",
+      "description": "Settings, WiFi, Bluetooth, files, JS interpreter and clock. No radios or fork apps.",
+      "apps": [
+        "config",
+        "wifi",
+        "ble",
+        "files",
+        "scripts",
+        "clock"
+      ]
+    },
+    {
+      "id": "full",
+      "label": "Full",
+      "description": "Everything, like the fork release build.",
+      "apps": [
+        "all"
+      ]
+    }
+  ]
+}

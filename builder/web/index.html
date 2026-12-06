@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bruce Custom Firmware Builder</title>
+    <meta name="description" content="Build a custom Bruce ESP32 firmware with only the apps you need and flash it from your browser.">
+    <meta name="theme-color" content="#070b08">
+    <meta property="og:title" content="Bruce Custom Firmware Builder">
+    <meta property="og:description" content="Pick a board, choose optional apps, and build custom Bruce firmware in the cloud.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b120e'/%3E%3Cpath d='M9 23V9h6.4c2.9 0 4.6 1.3 4.6 3.5 0 1.5-.8 2.6-2.2 3 1.8.4 2.8 1.6 2.8 3.5 0 2.5-1.9 4-5 4H9zm3-2.6h3.2c1.5 0 2.3-.6 2.3-1.8 0-1.2-.8-1.9-2.3-1.9H12v3.7zm0-6.8h3c1.4 0 2.2-.6 2.2-1.7 0-1.1-.8-1.7-2.2-1.7h-3v3.4z' fill='%233dff88'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" async src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">B</span>
+        <div>
+          <p class="eyebrow">Bruce &middot; ESP32</p>
+          <h1>Bruce Custom Firmware <span>Builder</span></h1>
+        </div>
+      </div>
+      <a class="gh-link" href="https://github.com/Nhscan/Bruce-Firmware-Custom-Build" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        View the repo
+      </a>
+    </header>
+
+    <p class="intro">
+      Pick your board, add the optional apps you want, and the firmware is compiled in the cloud.
+      Flash it straight from your browser or download the merged <code>.bin</code> for later.
+    </p>
+
+    <main class="layout">
+      <section class="card" aria-labelledby="build-form-title">
+        <h2 class="card-title" id="build-form-title">Build configuration</h2>
+
+        <form id="build-form" novalidate>
+          <div class="field">
+            <label for="board-select">Board</label>
+            <select id="board-select" name="board" disabled>
+              <option value="">Loading boards&hellip;</option>
+            </select>
+            <p id="board-hint" class="hint" role="status">Loading board list&hellip;</p>
+          </div>
+
+          <fieldset class="field apps-field">
+            <legend>Apps</legend>
+            <div id="presets-wrap" class="presets-wrap" hidden>
+              <div id="presets" class="presets" role="group" aria-label="App presets"></div>
+              <p id="preset-description" class="hint preset-description" hidden></p>
+            </div>
+            <div id="apps-container" class="apps-wrap">
+              <p id="apps-loading" class="hint">Loading app catalog&hellip;</p>
+            </div>
+            <p id="apps-error" class="error" role="alert" hidden></p>
+            <p id="apps-note" class="hint app-note" role="status" hidden></p>
+            <p class="hint">Locked apps are always included. Selecting an app also selects its dependencies.</p>
+          </fieldset>
+
+          <div class="field">
+            <label for="branch-select">Branch</label>
+            <select id="branch-select" name="branch">
+              <option value="main" selected>main &mdash; stable</option>
+              <option value="bruce-rf-custom">bruce-rf-custom &mdash; dev channel</option>
+            </select>
+          </div>
+
+          <div id="turnstile-container" class="turnstile" hidden></div>
+          <p id="turnstile-error" class="error" role="alert" hidden></p>
+
+          <p id="form-error" class="error" role="alert" hidden></p>
+
+          <button id="build-btn" class="btn btn-primary btn-build" type="submit" disabled>
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span id="build-btn-label">Build firmware</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="card status-card" aria-labelledby="status-title">
+        <div class="status-top">
+          <span id="status-badge" class="badge badge-idle">idle</span>
+          <span class="elapsed">Elapsed <time id="elapsed" datetime="PT0S">00:00</time></span>
+        </div>
+
+        <div class="status-live" aria-live="polite">
+          <h2 id="status-title">Ready to build</h2>
+          <p id="status-detail" class="muted">Choose a board and your apps, then start a build.</p>
+        </div>
+
+        <div id="progress" class="progress" data-phase="idle" role="progressbar" aria-labelledby="status-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <ol id="steps" class="steps" aria-label="Build progress">
+          <li class="step" data-step="dispatching"><span class="step-index">1</span><span>Dispatch</span></li>
+          <li class="step" data-step="queued"><span class="step-index">2</span><span>Queue</span></li>
+          <li class="step" data-step="building"><span class="step-index">3</span><span>Compile</span></li>
+          <li class="step" data-step="done"><span class="step-index">4</span><span>Done</span></li>
+        </ol>
+
+        <p id="status-error" class="error" role="alert" hidden></p>
+        <a id="run-link" class="run-link" href="#" target="_blank" rel="noopener noreferrer" hidden>View the GitHub Actions run &#8599;</a>
+
+        <div class="log-block">
+          <div class="log-head">
+            <span>Activity log</span>
+            <button id="clear-log" class="link-btn" type="button">Clear</button>
+          </div>
+          <pre id="log" class="log" tabindex="0" aria-label="Build activity log"></pre>
+        </div>
+      </section>
+
+      <section id="result" class="card result" aria-labelledby="result-title" hidden>
+        <div class="result-head">
+          <div>
+            <p class="eyebrow">Build artifact</p>
+            <h2 id="result-title">Firmware ready</h2>
+            <p class="file-meta">
+              <span id="file-name">firmware.bin</span>
+              <span class="dot-sep" aria-hidden="true">&middot;</span>
+              <span>Size: <strong id="file-size">&mdash;</strong></span>
+            </p>
+          </div>
+          <a id="download-link" class="btn btn-primary" href="#" download>Download .bin</a>
+        </div>
+
+        <div class="install-block">
+          <h3>Install via USB</h3>
+          <p class="muted">Flash the merged factory image directly from your browser. You will be asked to pick the board's USB serial port.</p>
+          <esp-web-install-button id="install-button" hidden></esp-web-install-button>
+          <p id="install-note" class="note" hidden></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Community builder for the <a href="https://github.com/Nhscan/Bruce-Firmware-Custom-Build" target="_blank" rel="noopener noreferrer">Bruce firmware</a>. Builds run on GitHub Actions.</p>
+      <p>USB flashing needs HTTPS and desktop Chrome / Edge.</p>
+    </footer>
+
+    <noscript>
+      <p class="noscript">This builder needs JavaScript enabled.</p>
+    </noscript>
+  </body>
+</html>

@@ -5,30 +5,52 @@
 
 MainMenu::MainMenu() {
     _menuItems = {
+#if BRUCE_APP_WIFI
         &wifiMenu,
+#endif
+#if BRUCE_APP_BLE
         &bleMenu,
+#endif
+#if BRUCE_APP_RF
         &rfMenu,
+#endif
+#if BRUCE_APP_NRF24
         &nrf24Menu,
-#if !defined(LITE_VERSION)
+#endif
+#if !defined(LITE_VERSION) && BRUCE_APP_LORA
         &loraMenu,
 #endif
-#if !defined(LITE_VERSION)
+#if !defined(LITE_VERSION) && BRUCE_APP_FM
         &fmMenu,
 #endif
+#if BRUCE_APP_IR
         &irMenu,
+#endif
+#if BRUCE_APP_SMART_HOME
         &smartHomeMenu,
-#if !defined(LITE_VERSION)
+#endif
+#if !defined(LITE_VERSION) && BRUCE_APP_ETHERNET
         &ethernetMenu,
 #endif
+#if BRUCE_APP_GPS
         &gpsMenu,
+#endif
+#if BRUCE_APP_RFID
         &rfidMenu,
+#endif
+#if BRUCE_APP_FILES
         &fileMenu,
-#if !defined(LITE_VERSION) && !defined(DISABLE_INTERPRETER)
+#endif
+#if !defined(LITE_VERSION) && !defined(DISABLE_INTERPRETER) && BRUCE_APP_SCRIPTS
         &scriptsMenu,
 #endif
+#if BRUCE_APP_CLOCK
         &clockMenu,
+#endif
+#if BRUCE_APP_OTHERS
         &othersMenu,
-#if !defined(LITE_VERSION)
+#endif
+#if !defined(LITE_VERSION) && BRUCE_APP_WIRE_TOOLS
         &wireToolsMenu,
 #endif
         &configMenu,

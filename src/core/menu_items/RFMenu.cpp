@@ -12,7 +12,10 @@
 #include "modules/rf/rf_utils.h"
 #include "modules/rf/rf_waterfall.h"
 #include "modules/rf/rf_subghz.h"
+#include "app_flags.h"
+#if BRUCE_APP_RF_TOOLS
 #include "modules/rf/rft/rft.h"
+#endif
 #include "modules/rf/rf_protopirate.h"
 
 // RX bandwidth profile setting lives in rf_utils.cpp.
@@ -21,7 +24,9 @@ extern uint8_t bruceRfRxProfile;
 void RFMenu::optionsMenu() {
     options = {
         {"SubGHZ",          rf_subghz                 },
+#if BRUCE_APP_RF_TOOLS
         {"RF Tools",        rf_tools_menu             },
+#endif
         {"Scan/copy",       [=]() { RFScan(); }       },
 #if !defined(LITE_VERSION)
         {"ProtoPirate",     rf_protopirate            },

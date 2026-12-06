@@ -130,6 +130,25 @@ firmware's TFT draw log into PNGs. The rest are in
 | ![Smart Home](docs/screenshots/smart-home.gif) | ![IR Remotes](docs/screenshots/ir-remotes.gif) |
 | **Smart Home** | **IR Remotes** |
 
+### Custom firmware builder (in progress)
+
+This repo now contains the foundation for a web builder where users pick a board
+and only the apps they want. Native apps are compiled in, so the builder
+compiles a custom image in GitHub Actions and flashes it over Web Serial.
+
+- **Presets:** Base (Config, WiFi, BLE, Files, JS interpreter, Clock), Full, or
+  any custom mix.
+- **Stock apps are optional** — e.g. leave out FM, LoRa, GPS or Wire Tools.
+- **Fork apps** — RF Tools, IR Remotes, Smart Home — can be added on top.
+- Feature flags live in `include/app_flags.h`; the catalog is
+  [`builder/apps.json`](builder/apps.json), the 55-board manifest is
+  [`builder/boards.json`](builder/boards.json), and the build workflow is
+  [`.github/workflows/custom-builder.yml`](.github/workflows/custom-builder.yml).
+- Cloudflare Pages/Worker + GitHub Actions are free for this public repo.
+  Deployment and abuse-control details are in [`builder/README.md`](builder/README.md).
+
+The code is in place; Cloudflare deployment is the remaining step.
+
 ### Build and flash this fork
 
 ```powershell
