@@ -50,6 +50,15 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
   the Full image restored Smart Home and the other menus.
 - `tools/screen_capture` now honours the documented `sleep` step (it previously
   only read `settle`, so captures came out empty).
+- Builder: **Connect board** reads the chip and flash size over Web Serial,
+  greys out incompatible boards and blocks chip/flash mismatches.
+- Builder: calibrated size model blocks selections larger than the board's app
+  partition; `build.py` now fails (and deletes the image) when the app overflows
+  a `factory` partition, which it previously only checked for `ota_0`.
+- Builder: owner `ADMIN_TOKEN` bypass (Advanced panel) skips the daily quota for
+  testing; manifests are bundled into the Worker so deploys match the catalog.
+- Builder: PlatformIO `extends` chains are resolved, adding 25 boards
+  (CYD family, Elecrow, Awok, T-Deck, C5 TFT variants) for 79 total.
 
 ---
 

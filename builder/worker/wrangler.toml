@@ -18,8 +18,9 @@ GITHUB_REPO = "Nhscan/Bruce-Firmware-Custom-Builder"
 ALLOWED_ORIGIN = "https://bruce-firmware-builder.nhscan.workers.dev"
 
 # Optional overrides. The Worker also has these defaults built in.
-BOARDS_URL = "https://raw.githubusercontent.com/Nhscan/Bruce-Firmware-Custom-Builder/main/builder/boards.json"
-APPS_URL = "https://raw.githubusercontent.com/Nhscan/Bruce-Firmware-Custom-Builder/main/builder/apps.json"
+# Manifests are bundled at deploy time; set these only to override them.
+# BOARDS_URL = "https://example.com/boards.json"
+# APPS_URL = "https://example.com/apps.json"
 
 # Secrets are NOT stored here. Set them with:
 #   npx wrangler secret put GITHUB_TOKEN

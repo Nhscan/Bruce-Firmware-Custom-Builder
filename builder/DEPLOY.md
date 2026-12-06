@@ -57,10 +57,23 @@ npx wrangler deploy
 
 - `GITHUB_REPO` — the repository that has `.github/workflows/custom-builder.yml`
 - `ALLOWED_ORIGIN` — the site origin, with no trailing slash
-- `BOARDS_URL` / `APPS_URL` — raw manifests from `main`
+- manifests are **bundled** into the Worker at deploy time (`../boards.json`,
+  `../apps.json`), so a deploy always matches the committed catalog.
+  `BOARDS_URL` / `APPS_URL` are optional overrides only.
 
 Optional Turnstile: `npx wrangler secret put TURNSTILE_SECRET`, then set
 `window.TURNSTILE_SITE_KEY` in `builder/web/config.js`.
+
+Owner bypass (testing without the daily quota):
+
+```powershell
+# any long random string
+npx wrangler secret put ADMIN_TOKEN
+```
+
+Paste that value into **Advanced → Owner build key** on the site. It is stored
+in the browser's localStorage and sent as `X-Builder-Key`; matching requests
+skip the per-IP and global quotas. Remove the secret to disable the bypass.
 
 ## 4. Static site
 
@@ -102,7 +115,20 @@ The POST returns `{"runId": ...}`. Poll `/api/build/<runId>` until `conclusion`
 is `success`, then download `/api/artifact/<runId>` (a ZIP with the merged
 factory image) or use the website.
 
-## 7. Ongoing
+## 7. Fit checks
+
+- The browser can read the chip and flash size (**Connect board**) with
+  esptool-js; incompatible chips and too-small flash are blocked, and
+  incompatible boards are greyed out.
+- `apps.json` includes a calibrated `sizeModel` (base image size per chip
+  family plus per-app deltas, measured from real builds). The site shows
+  "Estimated firmware X of Y app space" and the Worker rejects a selection
+  that exceeds the board's app partition (`too_large`, 413) unless the explicit
+  override is enabled.
+- `build.py` also hard-fails and deletes the merged image when the app overflows
+  the partition, so an oversized build can never be flashed.
+
+## 8. Ongoing
 
 - Every build is one **Custom firmware builder** run in the Actions tab.
 - Quotas: 3 builds/IP/day, 100/day globally (KV, UTC day keys). Adjust

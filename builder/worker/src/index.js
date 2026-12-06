@@ -16,6 +16,12 @@
  *   disable core functionality. Dependencies are checked before dispatch.
  */
 
+// Bundled at deploy time so the API always matches the manifests committed
+// alongside it. raw.githubusercontent.com can serve a stale branch copy for
+// minutes after a push, which made the Worker validate against an old catalog.
+import APPS_MANIFEST from "../../apps.json";
+import BOARDS_MANIFEST from "../../boards.json";
+
 const GITHUB_API = "https://api.github.com";
 const GITHUB_API_VERSION = "2022-11-28";
 const WORKFLOW_PATH = ".github/workflows/custom-builder.yml";
@@ -373,11 +379,22 @@ function resolveManifestUrl(value, fallback, label) {
 }
 
 async function fetchManifestJson(url, label) {
-  const response = await fetch(url, {
+  // raw.githubusercontent can serve a stale branch copy for minutes after a
+  // push. Bypass the edge cache so a catalog update is visible immediately.
+  let target = url;
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set("cb", String(Date.now()));
+    target = parsed.toString();
+  } catch {
+    /* keep the original URL */
+  }
+  const response = await fetch(target, {
     headers: {
       Accept: "application/json",
       "User-Agent": "bruce-custom-builder-worker",
     },
+    cf: { cacheTtl: 0 },
     signal: AbortSignal.timeout(8000),
   });
 
@@ -513,8 +530,12 @@ function extractAppCatalog(manifest) {
 }
 
 const getBoards = createManifestCache("boards", async (env) => {
-  const url = resolveManifestUrl(env.BOARDS_URL, DEFAULT_BOARDS_URL, "BOARDS_URL");
-  const manifest = await fetchManifestJson(url, "boards");
+  const manifest = env.BOARDS_URL
+    ? await fetchManifestJson(
+        resolveManifestUrl(env.BOARDS_URL, DEFAULT_BOARDS_URL, "BOARDS_URL"),
+        "boards",
+      )
+    : { raw: "", data: BOARDS_MANIFEST, fetchedAt: Date.now() };
   const envs = extractBoardEnvs(manifest.data);
   if (envs.size === 0) {
     throw new Error("boards manifest contains no env entries");
@@ -523,8 +544,12 @@ const getBoards = createManifestCache("boards", async (env) => {
 });
 
 const getApps = createManifestCache("apps", async (env) => {
-  const url = resolveManifestUrl(env.APPS_URL, DEFAULT_APPS_URL, "APPS_URL");
-  const manifest = await fetchManifestJson(url, "apps");
+  const manifest = env.APPS_URL
+    ? await fetchManifestJson(
+        resolveManifestUrl(env.APPS_URL, DEFAULT_APPS_URL, "APPS_URL"),
+        "apps",
+      )
+    : { raw: "", data: APPS_MANIFEST, fetchedAt: Date.now() };
   const catalog = extractAppCatalog(manifest.data);
   return { ...manifest, catalog };
 });
@@ -1116,7 +1141,11 @@ async function handleManifest(env, kind) {
     headers.set("Content-Type", "application/json; charset=utf-8");
     headers.set("Cache-Control", "public, max-age=300");
     headers.set("X-Content-Type-Options", "nosniff");
-    return new Response(manifest.raw, { status: 200, headers });
+    const body =
+      manifest.raw && manifest.raw.trim()
+        ? manifest.raw
+        : JSON.stringify(manifest.data);
+    return new Response(body, { status: 200, headers });
   } catch (error) {
     console.error(`${kind} manifest unavailable`, error);
     return errorResponse(
