@@ -19,6 +19,26 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 
 ---
 
+## 2026-12-05 — Smart Home (Home Assistant)
+
+### Added
+- New top-level **Smart Home** menu.
+- **Lights & Switches**: Home Assistant REST dashboard using the template API
+  (compact response even on a busy install) with live state, toggle, and
+  scene/script run. A tap updates the row optimistically; **Refresh** reloads.
+- **Sensors / Stats**: sensor and binary-sensor list; selecting one shows its
+  value, unit and entity ID.
+- **WiFi auto-connect**: uses the SSID/password in the config when present,
+  otherwise opens Bruce's normal WiFi scan/connect menu.
+- **Setup**: HA URL and long-lived token, WiFi SSID/password, MQTT host/user/pass
+  (stored for the upcoming MQTT/connector phase).
+
+### Security
+- Credentials live only in `/BruceHA/config.json` on the SD card. Nothing is
+  compiled into the firmware or committed to the repository.
+
+---
+
 ## 2026-12-05 — IR Remotes
 
 ### Added

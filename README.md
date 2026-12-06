@@ -98,6 +98,11 @@ RF
   ViewSonic, Acer, Dell, Sony, LG, Samsung, Nebula, Vivitek, RCA, generic).
   D-pad layout, hold-to-repeat on every key, and **Load .ir from SD** for any
   Flipper-format file.
+- **Smart Home** — a top-level **Smart Home** menu with a Home Assistant
+  dashboard: **Lights & Switches** (state + toggle, scenes/scripts) and
+  **Sensors / Stats**. It auto-connects WiFi, keeps its URL/token/WiFi/MQTT
+  settings in `/BruceHA/config.json` on the SD card, and never compiles those
+  credentials into the firmware.
 - **Display fixes** — a print-overload bug that collapsed single integers to one
   character (RSSI, edge counts, timers) is fixed, and Weather Station restores
   the USB serial TX timeout when you leave it.

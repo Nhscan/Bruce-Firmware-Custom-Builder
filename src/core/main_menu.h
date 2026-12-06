@@ -18,6 +18,7 @@
 #include "menu_items/RFIDMenu.h"
 #include "menu_items/RFMenu.h"
 #include "menu_items/ScriptsMenu.h"
+#include "menu_items/SmartHomeMenu.h"
 #include "menu_items/WifiMenu.h"
 #include "menu_items/WireToolsMenu.h"
 class MainMenu {
@@ -34,6 +35,7 @@ public:
     OthersMenu othersMenu;
     RFIDMenu rfidMenu;
     RFMenu rfMenu;
+    SmartHomeMenu smartHomeMenu;
     ScriptsMenu scriptsMenu;
     WifiMenu wifiMenu;
 #if !defined(LITE_VERSION)
