@@ -186,5 +186,35 @@
         "all"
       ]
     }
-  ]
+  ],
+  "sizeModel": {
+    "baseApps": [
+      "config",
+      "wifi",
+      "ble",
+      "files",
+      "scripts",
+      "clock"
+    ],
+    "baseBytes": {
+      "ESP32": 3477293,
+      "ESP32-S3": 4138406,
+      "ESP32-C5": 3990814
+    },
+    "appBytes": {
+      "rf": 104128,
+      "ir": 130164,
+      "nrf24": 43055,
+      "lora": 69088,
+      "fm": 30038,
+      "ethernet": 52066,
+      "gps": 26033,
+      "rfid": 39050,
+      "others": 78099,
+      "wire_tools": 30038,
+      "rf_tools": 39050,
+      "ir_remotes": 26033,
+      "smart_home": 22028
+    }
+  }
 }

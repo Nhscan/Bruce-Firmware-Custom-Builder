@@ -1086,3 +1086,60 @@ esp-web-install-button {
     scroll-behavior: auto !important;
   }
 }
+
+/* Board detection + size estimate */
+.board-detect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.board-detect .hint {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.btn-detect {
+  background: transparent;
+  border: 1px solid var(--line, #2f6b47);
+  color: inherit;
+  padding: 0.45rem 0.8rem;
+  font: inherit;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.btn-detect:hover:not(:disabled) {
+  border-color: var(--accent, #54e08a);
+}
+
+.btn-detect:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.size-hint {
+  margin-top: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.size-hint.is-warn {
+  color: #e8c46a;
+}
+
+.size-hint.is-error {
+  color: #ff7b7b;
+}
+
+.oversize {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.oversize input {
+  width: auto;
+}

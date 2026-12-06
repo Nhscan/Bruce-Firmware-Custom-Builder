@@ -47,7 +47,13 @@ const APP_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const RUN_ID_RE = /^\d{1,20}$/;
 
-const BUILD_KEYS = new Set(["board", "apps", "branch", "turnstileToken"]);
+const BUILD_KEYS = new Set([
+  "board",
+  "apps",
+  "branch",
+  "turnstileToken",
+  "allowOversize",
+]);
 
 class ApiError extends Error {
   constructor(status, code, message, { headers = {}, details = {} } = {}) {
@@ -76,7 +82,7 @@ function corsHeaders(env) {
   return {
     "Access-Control-Allow-Origin": allowedOrigin(env),
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-Builder-Key",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
   };
@@ -248,6 +254,28 @@ function validateBoard(value, boards) {
     throw new ApiError(400, "unknown_board", `Unsupported board: ${value}.`);
   }
   return value;
+}
+
+// Approximate app-image size from the catalog model. Boards whose chip family
+// has no calibrated base size are skipped (estimate returns 0).
+function estimateImageBytes(model, appIds, board) {
+  if (!model || !board) return 0;
+  const baseMap = model.baseBytes && typeof model.baseBytes === "object" ? model.baseBytes : {};
+  const base = Number(baseMap[board.chipFamily] || baseMap.default || 0);
+  if (!Number.isFinite(base) || base <= 0) return 0;
+  const perApp = model.appBytes && typeof model.appBytes === "object" ? model.appBytes : {};
+  const baseApps = new Set(Array.isArray(model.baseApps) ? model.baseApps : []);
+  let total = base;
+  for (const id of appIds) {
+    if (baseApps.has(id)) continue;
+    const cost = Number(perApp[id] || 0);
+    if (Number.isFinite(cost) && cost > 0) total += cost;
+  }
+  return Math.round(total);
+}
+
+function formatMib(bytes) {
+  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
 }
 
 function validateApps(value, catalog) {
@@ -656,6 +684,24 @@ function clientIp(request) {
   return ip && ip.trim() ? ip.trim() : "unknown";
 }
 
+function timingSafeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+// Owner bypass for testing: set ADMIN_TOKEN as a Worker secret and send it in
+// the X-Builder-Key header. Builds from that caller skip the daily quotas.
+function isAdminRequest(request, env) {
+  const configured =
+    typeof env.ADMIN_TOKEN === "string" ? env.ADMIN_TOKEN.trim() : "";
+  if (!configured) return false;
+  const provided = request.headers.get("x-builder-key");
+  return Boolean(provided) && timingSafeEqual(provided.trim(), configured);
+}
+
 async function sha256Hex(value) {
   const digest = await crypto.subtle.digest(
     "SHA-256",
@@ -824,41 +870,62 @@ async function handleBuild(request, env) {
 
   const board = validateBoard(body.board, boards);
   const selectedApps = validateApps(body.apps, appsManifest.catalog);
+  const boardEntry = Array.isArray(boards.data)
+    ? boards.data.find((entry) => entry && entry.env === board)
+    : null;
+  const sizeModel = appsManifest.data && appsManifest.data.sizeModel;
+  const estimate = estimateImageBytes(sizeModel, selectedApps, boardEntry);
+  const partition = boardEntry && Number(boardEntry.appPartition) > 0 ? Number(boardEntry.appPartition) : 0;
+  if (estimate && partition && estimate > partition && body.allowOversize !== true) {
+    throw new ApiError(
+      413,
+      "too_large",
+      `That selection is about ${formatMib(estimate)}, but ${board} only has ` +
+        `${formatMib(partition)} of app space. Remove some apps, or enable the override.`,
+    );
+  }
+
   const ip = clientIp(request);
+  const admin = isAdminRequest(request, env);
 
   await verifyTurnstile(env, turnstileToken, ip);
 
   const requestId = crypto.randomUUID();
   const now = new Date();
   const day = utcDay(now);
-  let keys;
-  try {
-    keys = await quotaKeysFor(env, ip, day);
-  } catch (error) {
-    console.error("Quota key generation failed", error);
-    throw new ApiError(503, "quota_unavailable", "Build quota is temporarily unavailable.");
-  }
+  let keys = null;
+  let reserved = false;
 
-  let counts;
-  try {
-    counts = await readQuota(env, keys);
-  } catch (error) {
-    console.error("Quota read failed", error);
-    throw new ApiError(503, "quota_unavailable", "Build quota is temporarily unavailable.");
-  }
+  if (!admin) {
+    try {
+      keys = await quotaKeysFor(env, ip, day);
+    } catch (error) {
+      console.error("Quota key generation failed", error);
+      throw new ApiError(503, "quota_unavailable", "Build quota is temporarily unavailable.");
+    }
 
-  if (counts.ip >= QUOTA_PER_IP) throw quotaExceeded(env, "ip", QUOTA_PER_IP, now);
-  if (counts.global >= QUOTA_GLOBAL) {
-    throw quotaExceeded(env, "global", QUOTA_GLOBAL, now);
-  }
+    let counts;
+    try {
+      counts = await readQuota(env, keys);
+    } catch (error) {
+      console.error("Quota read failed", error);
+      throw new ApiError(503, "quota_unavailable", "Build quota is temporarily unavailable.");
+    }
 
-  // Reserve before dispatch to make rapid parallel requests less likely to
-  // bypass the limit. Roll the counters back if GitHub rejects the dispatch.
-  try {
-    await reserveQuota(env, keys, counts);
-  } catch (error) {
-    console.error("Quota reserve failed", error);
-    throw new ApiError(503, "quota_unavailable", "Build quota is temporarily unavailable.");
+    if (counts.ip >= QUOTA_PER_IP) throw quotaExceeded(env, "ip", QUOTA_PER_IP, now);
+    if (counts.global >= QUOTA_GLOBAL) {
+      throw quotaExceeded(env, "global", QUOTA_GLOBAL, now);
+    }
+
+    // Reserve before dispatch to make rapid parallel requests less likely to
+    // bypass the limit. Roll the counters back if GitHub rejects the dispatch.
+    try {
+      await reserveQuota(env, keys, counts);
+      reserved = true;
+    } catch (error) {
+      console.error("Quota reserve failed", error);
+      throw new ApiError(503, "quota_unavailable", "Build quota is temporarily unavailable.");
+    }
   }
 
   let runId;
@@ -871,10 +938,12 @@ async function handleBuild(request, env) {
     });
   } catch (error) {
     console.error("Workflow dispatch failed", error);
-    try {
-      await releaseQuota(env, keys);
-    } catch (releaseError) {
-      console.error("Quota rollback failed", releaseError);
+    if (reserved && keys) {
+      try {
+        await releaseQuota(env, keys);
+      } catch (releaseError) {
+        console.error("Quota rollback failed", releaseError);
+      }
     }
     throw new ApiError(
       502,

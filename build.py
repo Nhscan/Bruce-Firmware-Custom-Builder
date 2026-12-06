@@ -79,14 +79,17 @@ def _merge_bins_callback(target, source, env):
                     continue
                 name, ptype, subtype, offset, size = cols[:5]
                 subtype = subtype.lower()
-                if subtype == "ota_0" and ota_size is None:
+                # Layouts use either an ota_0 slot or a plain factory app slot.
+                # Both must cap the image, otherwise merge-bin happily writes
+                # past the partition into SPIFFS.
+                if subtype in ("ota_0", "factory") and ota_size is None:
                     try:
                         ota_size = int(size, 0)
                         ota0_offset = int(offset, 0)
                     except ValueError:
                         pass
 
-    # ---- Firmware size check against test partition ----
+    # ---- Firmware size check against the app partition ----
     if ota_size:
         fw_size = app_bin.stat().st_size
         percent = (fw_size / ota_size) * 100 if ota_size else 0
@@ -94,10 +97,18 @@ def _merge_bins_callback(target, source, env):
         filled = int(bar_len * fw_size / ota_size)
         bar = "=" * filled + " " * (bar_len - filled)
         print(
-            f"BRUCE: [{bar}] {percent:.1f}% (used 0x{fw_size:X} bytes of 0x{ota_size:X} of OTA partition)"
+            f"BRUCE: [{bar}] {percent:.1f}% (used 0x{fw_size:X} bytes of 0x{ota_size:X} of app partition)"
         )
         if fw_size > ota_size:
-            print("[merge_bin] Error: firmware.bin exceeds OTA partition size")
+            print(
+                f"[merge_bin] Error: firmware.bin (0x{fw_size:X}) exceeds the app partition "
+                f"(0x{ota_size:X}) by 0x{fw_size - ota_size:X} bytes. Remove some apps."
+            )
+            # Remove a previous image so a stale, oversized build cannot be flashed.
+            try:
+                out_bin.unlink()
+            except FileNotFoundError:
+                pass
             env.Exit(1)
 
     cmd = " ".join([

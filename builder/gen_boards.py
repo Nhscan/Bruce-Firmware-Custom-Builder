@@ -57,6 +57,68 @@ def resolve_board(name, sections, seen=None):
     return ""
 
 
+def resolve_setting(name, key, sections, seen=None):
+    """Follow `extends` and return the first non-empty value for `key`."""
+    seen = seen or set()
+    if name in seen:
+        return ""
+    seen.add(name)
+    section = sections.get(name) or sections.get("env:" + name) or {}
+    value = section.get(key, "").split(";")[0].strip()
+    if value:
+        return value
+    for part in section.get("extends", "").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        value = resolve_setting(part, key, sections, seen)
+        if value:
+            return value
+    return ""
+
+
+def partition_file(name):
+    """Locate a partition CSV: repo root, board dirs, then PlatformIO packages."""
+    if not name:
+        return None
+    candidates = [ROOT / name]
+    candidates += list((ROOT / "boards").rglob(Path(name).name))
+    home = Path.home() / ".platformio" / "packages"
+    if home.is_dir():
+        candidates += list(home.glob("*/tools/partitions/" + Path(name).name))
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def partition_info(csv_path):
+    """Return (factory app size, end of the partition table) in bytes."""
+    if not csv_path:
+        return 0, 0
+    app_size = 0
+    end = 0
+    try:
+        for line in csv_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            cols = [c.strip() for c in line.split(",")]
+            if len(cols) < 5:
+                continue
+            try:
+                offset = int(cols[3], 16)
+                size = int(cols[4], 16)
+            except ValueError:
+                continue
+            end = max(end, offset + size)
+            if cols[1] == "app" and not app_size:
+                app_size = size
+    except OSError:
+        pass
+    return app_size, end
+
+
 def board_mcu(board):
     """Read the MCU from a board description, project-local first.
 
@@ -131,12 +193,25 @@ def main():
         board = resolve_board(name, sections)
         if not board:
             continue
-        found[env] = {
+        partition_name = resolve_setting(name, "board_build.partitions", sections)
+        app_size, flash_required = partition_info(partition_file(partition_name))
+        flash_size = resolve_setting(name, "board_upload.flash_size", sections)
+        entry = {
             "env": env,
             "label": pretty(env),
             "board": board,
             "chipFamily": chip_family(board, env),
         }
+        if app_size:
+            entry["appPartition"] = app_size
+        if flash_required:
+            entry["flashRequired"] = flash_required
+        if flash_size:
+            try:
+                entry["flashSize"] = int(flash_size)
+            except ValueError:
+                pass
+        found[env] = entry
 
     boards = sorted(found.values(), key=lambda x: x["label"].lower())
     OUT.parent.mkdir(parents=True, exist_ok=True)

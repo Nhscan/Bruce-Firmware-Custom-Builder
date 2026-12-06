@@ -46,6 +46,10 @@
               <option value="">Loading boards&hellip;</option>
             </select>
             <p id="board-hint" class="hint" role="status">Loading board list&hellip;</p>
+            <div class="board-detect">
+              <button type="button" id="connect-board" class="btn btn-detect">Connect board</button>
+              <p id="connect-status" class="hint" role="status">Optional: detect the chip and flash size before building.</p>
+            </div>
           </div>
 
           <fieldset class="field apps-field">
@@ -59,6 +63,11 @@
             </div>
             <p id="apps-error" class="error" role="alert" hidden></p>
             <p id="apps-note" class="hint app-note" role="status" hidden></p>
+            <p id="size-hint" class="hint size-hint" role="status" hidden></p>
+            <label id="oversize-wrap" class="hint oversize" hidden>
+              <input type="checkbox" id="oversize-check" />
+              Build anyway &mdash; it may not fit and the build can fail.
+            </label>
             <p class="hint">Locked apps are always included. Selecting an app also selects its dependencies.</p>
           </fieldset>
 
@@ -69,6 +78,16 @@
               <option value="bruce-rf-custom">bruce-rf-custom &mdash; dev channel</option>
             </select>
           </div>
+
+          <details class="advanced">
+            <summary>Advanced</summary>
+            <div class="field">
+              <label for="admin-key">Owner build key</label>
+              <input id="admin-key" type="password" autocomplete="off" spellcheck="false"
+                placeholder="Paste ADMIN_TOKEN to skip the daily quota" />
+              <p class="hint">Stored only in this browser. Leave empty for normal quota.</p>
+            </div>
+          </details>
 
           <div id="turnstile-container" class="turnstile" hidden></div>
           <p id="turnstile-error" class="error" role="alert" hidden></p>

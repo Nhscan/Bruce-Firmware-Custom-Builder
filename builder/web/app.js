@@ -35,6 +35,9 @@ const API_BASE = normalizeApiBase(
 const TURNSTILE_SITE_KEY =
   (typeof window !== "undefined" && window.TURNSTILE_SITE_KEY) || "";
 
+const ESPTOOL_URL = "https://unpkg.com/esptool-js@0.7.1/bundle.js";
+const ADMIN_KEY_STORAGE = "bruce.builder.adminKey";
+
 const APPS_URL = "./apps.json";
 const BOARDS_URL = "./boards.json";
 
@@ -98,6 +101,12 @@ const els = {
   form: document.getElementById("build-form"),
   boardSelect: document.getElementById("board-select"),
   boardHint: document.getElementById("board-hint"),
+  connectBoard: document.getElementById("connect-board"),
+  connectStatus: document.getElementById("connect-status"),
+  sizeHint: document.getElementById("size-hint"),
+  oversizeWrap: document.getElementById("oversize-wrap"),
+  oversizeCheck: document.getElementById("oversize-check"),
+  adminKey: document.getElementById("admin-key"),
   branchSelect: document.getElementById("branch-select"),
   presetsWrap: document.getElementById("presets-wrap"),
   presets: document.getElementById("presets"),
@@ -133,6 +142,10 @@ const state = {
   boards: [],
   boardsReady: false,
   selectedBoard: null,
+  detectedChip: "",
+  detectedFlash: 0,
+  allowOversize: false,
+  sizeModel: null,
 
   apps: [],
   appMap: new Map(),
@@ -188,6 +201,25 @@ function init() {
 function bindEvents() {
   els.form.addEventListener("submit", handleSubmit);
   els.boardSelect.addEventListener("change", handleBoardChange);
+  els.connectBoard.addEventListener("click", detectBoard);
+  try {
+    els.adminKey.value = localStorage.getItem(ADMIN_KEY_STORAGE) || "";
+  } catch {
+    /* storage can be disabled */
+  }
+  els.adminKey.addEventListener("change", () => {
+    try {
+      const value = els.adminKey.value.trim();
+      if (value) localStorage.setItem(ADMIN_KEY_STORAGE, value);
+      else localStorage.removeItem(ADMIN_KEY_STORAGE);
+    } catch {
+      /* ignore */
+    }
+  });
+  els.oversizeCheck.addEventListener("change", () => {
+    state.allowOversize = els.oversizeCheck.checked;
+    syncControls();
+  });
   els.appsContainer.addEventListener("change", handleAppsChange);
   els.presets.addEventListener("click", handlePresetClick);
   els.clearLog.addEventListener("click", () => {
@@ -224,6 +256,14 @@ async function loadBoards() {
         chipFamily:
           typeof item.chipFamily === "string" ? item.chipFamily.trim() : "",
         group: typeof item.group === "string" ? item.group.trim() : "",
+        appPartition:
+          Number.isFinite(item.appPartition) && item.appPartition > 0
+            ? item.appPartition
+            : 0,
+        flashRequired:
+          Number.isFinite(item.flashRequired) && item.flashRequired > 0
+            ? item.flashRequired
+            : 0,
       });
     }
     if (!boards.length) throw new Error(`${BOARDS_URL} contains no boards`);
@@ -284,6 +324,8 @@ function populateBoards(boards) {
 function handleBoardChange() {
   state.selectedBoard =
     state.boards.find((board) => board.env === els.boardSelect.value) || null;
+  state.allowOversize = false;
+  if (els.oversizeCheck) els.oversizeCheck.checked = false;
   updateBoardMeta();
   syncControls();
 }
@@ -298,10 +340,150 @@ function updateBoardMeta() {
   }
 
   const board = state.selectedBoard;
+  const bits = [board.env];
+  if (board.chipFamily) bits.push(board.chipFamily);
+  if (board.appPartition) bits.push(`${formatMB(board.appPartition)} app space`);
   els.boardHint.textContent = board.chipFamily
-    ? `${board.env} · ${board.chipFamily}`
-    : `${board.env} · chip family not declared in boards.json`;
+    ? bits.join(" - ")
+    : `${board.env} - chip family not declared in boards.json`;
   els.boardHint.classList.toggle("is-error", !board.chipFamily);
+}
+
+
+// ---------------------------------------------------------------------------
+// Board detection + size estimate
+// ---------------------------------------------------------------------------
+
+function formatMB(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "?";
+  const mb = bytes / (1024 * 1024);
+  return `${mb >= 10 ? mb.toFixed(0) : mb.toFixed(2)} MB`;
+}
+
+function parseFlashSize(text) {
+  if (typeof text !== "string") return 0;
+  const match = text.trim().match(/^(\d+(?:\.\d+)?)\s*(MB|Mbit|KB|Kbit)/i);
+  if (!match) return 0;
+  const value = Number.parseFloat(match[1]);
+  const unit = match[2].toLowerCase();
+  const bytes =
+    unit === "mb" ? value * 1024 * 1024
+    : unit === "mbit" ? (value * 1024 * 1024) / 8
+    : unit === "kb" ? value * 1024
+    : (value * 1024) / 8;
+  return Math.round(bytes);
+}
+
+function estimateBytes() {
+  const model = state.sizeModel;
+  const board = state.selectedBoard;
+  if (!model || !board || !state.appsReady) return 0;
+  const baseMap = model.baseBytes || {};
+  const base = Number(baseMap[board.chipFamily] || baseMap.default || 0);
+  if (!base) return 0;
+  const perApp = model.appBytes || {};
+  const baseApps = new Set(Array.isArray(model.baseApps) ? model.baseApps : []);
+  let total = base;
+  for (const id of state.selectedApps) {
+    if (baseApps.has(id)) continue;
+    total += Number(perApp[id] || 0);
+  }
+  return Math.round(total);
+}
+
+function compatibility() {
+  const board = state.selectedBoard;
+  const detectedChip = state.detectedChip;
+  const detectedFlash = state.detectedFlash;
+  const estimate = estimateBytes();
+  const partition = board && board.appPartition ? board.appPartition : 0;
+  return {
+    detectedChip,
+    detectedFlash,
+    estimate,
+    partition,
+    chipMismatch: Boolean(
+      detectedChip && board && board.chipFamily && detectedChip !== board.chipFamily
+    ),
+    flashTooSmall: Boolean(
+      detectedFlash && board && board.flashRequired && board.flashRequired > detectedFlash
+    ),
+    oversize: Boolean(estimate && partition && estimate > partition),
+  };
+}
+
+function applyDetectedToBoards() {
+  const chip = state.detectedChip;
+  for (const option of els.boardSelect.querySelectorAll("option")) {
+    if (!option.value) continue;
+    const board = state.boards.find((entry) => entry.env === option.value);
+    option.disabled = Boolean(chip && board && board.chipFamily && board.chipFamily !== chip);
+  }
+}
+
+async function detectBoard() {
+  if (!("serial" in navigator)) {
+    els.connectStatus.textContent =
+      "This browser has no Web Serial. Use desktop Chrome or Edge over HTTPS.";
+    els.connectStatus.classList.add("is-error");
+    return;
+  }
+  els.connectBoard.disabled = true;
+  els.connectStatus.classList.remove("is-error");
+  els.connectStatus.textContent = "Connecting… choose the board's serial port.";
+  let port = null;
+  let transport = null;
+  try {
+    port = await navigator.serial.requestPort();
+    const mod = await import(ESPTOOL_URL);
+    const terminal = {
+      clean() {},
+      writeLine(line) {
+        if (line) console.debug("[esptool]", line);
+      },
+      write(line) {
+        if (line) console.debug("[esptool]", line);
+      },
+    };
+    transport = new mod.Transport(port, false, true);
+    const loader = new mod.ESPLoader({ transport, baudrate: 115200, terminal });
+    await loader.main();
+    const chip = loader.chip && loader.chip.CHIP_NAME ? loader.chip.CHIP_NAME : "";
+    let flashBytes = 0;
+    try {
+      flashBytes = parseFlashSize(await loader.detectFlashSize());
+    } catch (err) {
+      console.debug("flash size detection failed", err);
+    }
+    state.detectedChip = chip;
+    state.detectedFlash = flashBytes;
+    applyDetectedToBoards();
+    const bits = [];
+    if (chip) bits.push(chip);
+    if (flashBytes) bits.push(`${formatMB(flashBytes)} flash`);
+    els.connectStatus.textContent = bits.length
+      ? `Detected ${bits.join(", ")}. Incompatible boards are greyed out.`
+      : "Connected, but the chip could not be identified.";
+    els.connectStatus.classList.toggle("is-error", !bits.length);
+    log(`Detected ${bits.join(", ") || "unknown chip"}.`);
+    updateBoardMeta();
+  } catch (err) {
+    els.connectStatus.textContent = `Could not read the board: ${describeError(err)}`;
+    els.connectStatus.classList.add("is-error");
+  } finally {
+    try {
+      if (transport) await transport.disconnect();
+    } catch {
+      /* ignore */
+    }
+    try {
+      if (port) await port.close();
+    } catch {
+      /* ignore */
+    }
+    els.connectBoard.disabled = false;
+    syncControls();
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -320,6 +502,10 @@ async function loadApps() {
     if (!data || !Array.isArray(data.apps)) {
       throw new Error(`${APPS_URL} is missing an "apps" array`);
     }
+    state.sizeModel =
+      data.sizeModel && typeof data.sizeModel === "object"
+        ? data.sizeModel
+        : null;
 
     const apps = [];
     const seen = new Set();
@@ -829,11 +1015,15 @@ function getSelectedAppIds() {
 function syncControls() {
   const busy = state.running;
   const boardsReady = state.boardsReady && state.boards.length > 0;
+  const fit = compatibility();
+  const blocked =
+    fit.chipMismatch || fit.flashTooSmall || (fit.oversize && !state.allowOversize);
 
   els.boardSelect.disabled = busy || !boardsReady;
   els.branchSelect.disabled = busy;
   els.buildBtn.disabled =
-    busy || !boardsReady || !state.appsReady || !state.selectedBoard;
+    busy || !boardsReady || !state.appsReady || !state.selectedBoard || blocked;
+  updateSizeHint(fit);
   els.buildBtn.classList.toggle("is-busy", busy);
   els.buildBtn.setAttribute("aria-busy", busy ? "true" : "false");
   els.buildBtnLabel.textContent = busy ? "Building…" : "Build firmware";
@@ -841,6 +1031,51 @@ function syncControls() {
     button.disabled = busy;
   }
   syncAppCheckboxes();
+}
+
+function updateSizeHint(fit) {
+  const board = state.selectedBoard;
+  const notes = [];
+  let level = "";
+
+  if (fit.chipMismatch) {
+    notes.push(
+      `Detected ${fit.detectedChip}, but ${board.chipFamily} is selected. Pick a ${fit.detectedChip} board.`
+    );
+    level = "error";
+  } else if (fit.flashTooSmall) {
+    notes.push(
+      `This layout needs at least ${formatMB(board.flashRequired)} of flash, but the board reports ${formatMB(fit.detectedFlash)}.`
+    );
+    level = "error";
+  }
+
+  if (fit.estimate && fit.partition) {
+    const pct = Math.round((fit.estimate / fit.partition) * 100);
+    notes.push(
+      `Estimated firmware ${formatMB(fit.estimate)} of ${formatMB(fit.partition)} app space (${pct}%).`
+    );
+    if (fit.oversize && level !== "error") level = "error";
+    else if (pct > 90 && level === "") level = "warn";
+  } else if (fit.estimate) {
+    notes.push(`Estimated firmware ${formatMB(fit.estimate)}.`);
+  }
+
+  if (fit.detectedChip && !fit.chipMismatch) {
+    notes.push(
+      `Connected: ${fit.detectedChip}${fit.detectedFlash ? `, ${formatMB(fit.detectedFlash)} flash` : ""}.`
+    );
+  }
+
+  els.sizeHint.hidden = notes.length === 0;
+  els.sizeHint.textContent = notes.join(" ");
+  els.sizeHint.classList.toggle("is-error", level === "error");
+  els.sizeHint.classList.toggle("is-warn", level === "warn");
+  els.oversizeWrap.hidden = !fit.oversize || Boolean(fit.chipMismatch || fit.flashTooSmall);
+  if (!fit.oversize && state.allowOversize) {
+    state.allowOversize = false;
+    if (els.oversizeCheck) els.oversizeCheck.checked = false;
+  }
 }
 
 function resetStatus() {
@@ -1071,6 +1306,7 @@ async function handleSubmit(event) {
   const token = ++state.runToken;
 
   const payload = { board: board.env, apps, branch };
+  if (state.allowOversize) payload.allowOversize = true;
   if (siteKey) payload.turnstileToken = state.turnstileToken;
 
   startBuildUI(board);
@@ -1084,6 +1320,9 @@ async function handleSubmit(event) {
         headers: {
           "content-type": "application/json",
           accept: "application/json",
+          ...(els.adminKey.value.trim()
+            ? { "x-builder-key": els.adminKey.value.trim() }
+            : {}),
         },
         body: JSON.stringify(payload),
       },

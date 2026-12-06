@@ -3,474 +3,632 @@
     "env": "arduino-nesso-n1",
     "label": "Arduino Nesso N1",
     "board": "esp32c6",
-    "chipFamily": "ESP32-C6"
+    "chipFamily": "ESP32-C6",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "Awok-Mini",
     "label": "Awok Mini",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "Awok-Touch",
     "label": "Awok Touch",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "CYD-2432S028",
     "label": "CYD 2432s028",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "CYD-2432W328C",
     "label": "CYD 2432w328c",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "CYD-2432W328C_2",
     "label": "CYD 2432w328c 2",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "CYD-2432W328R-or-S024R",
     "label": "CYD 2432w328r OR S024r",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "CYD-2USB",
     "label": "CYD 2usb",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "CYD-3248S035C",
     "label": "CYD 3248s035c",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "CYD-3248S035R",
     "label": "CYD 3248s035r",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "elecrow-24B",
     "label": "Elecrow 24B",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "elecrow-28B",
     "label": "Elecrow 28B",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "elecrow-35B",
     "label": "Elecrow 35B",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "elecrow-35Bv2_2",
     "label": "Elecrow 35bv2 2",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "elecrow-advance-35-s3",
     "label": "Elecrow Advance 35 S3",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "ES3C28P",
     "label": "Es3c28p",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4653056,
+    "flashRequired": 16777216
   },
   {
     "env": "esp-wroom32-ili9341",
     "label": "ESP Wroom32 Ili9341",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "esp-wroom32-st7789",
     "label": "ESP Wroom32 St7789",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "esp32-c5",
     "label": "Esp32 C5",
     "board": "esp32c5",
-    "chipFamily": "ESP32-C5"
+    "chipFamily": "ESP32-C5",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "esp32-c5-tft",
     "label": "Esp32 C5 TFT",
     "board": "esp32c5",
-    "chipFamily": "ESP32-C5"
+    "chipFamily": "ESP32-C5",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "esp32-c5-tft-ST7789-170x320",
     "label": "Esp32 C5 TFT St7789 170x320",
     "board": "esp32c5",
-    "chipFamily": "ESP32-C5"
+    "chipFamily": "ESP32-C5",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "esp32-c5-tft-ST7789-240x320",
     "label": "Esp32 C5 TFT St7789 240x320",
     "board": "esp32c5",
-    "chipFamily": "ESP32-C5"
+    "chipFamily": "ESP32-C5",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "esp32-s3-devkitc-1",
     "label": "Esp32 S3 Devkitc 1",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "esp32-s3-devkitc-1-psram",
     "label": "Esp32 S3 Devkitc 1 Psram",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "esp32-s3-n16r8-st7789v",
     "label": "Esp32 S3 N16r8 St7789v",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "esp32s3-ili9341",
     "label": "Esp32s3 Ili9341",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "esp32s3-st7789",
     "label": "Esp32s3 St7789",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "fatalcore",
     "label": "Fatalcore",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "freenove-fnk0103",
     "label": "Freenove Fnk0103",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "Freenove-FNK0104AB",
     "label": "Freenove Fnk0104ab",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4653056,
+    "flashRequired": 16777216
   },
   {
     "env": "lilka",
     "label": "Lilka",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-deck",
     "label": "Lilygo T Deck",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-deck-epd-pro",
     "label": "Lilygo T Deck EPD PRO",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-deck-pro",
     "label": "Lilygo T Deck PRO",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-display-c5",
     "label": "Lilygo T Display C5",
     "board": "esp32c5",
-    "chipFamily": "ESP32-C5"
+    "chipFamily": "ESP32-C5",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "lilygo-t-display-s3",
     "label": "Lilygo T Display S3",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-display-s3-mmc",
     "label": "Lilygo T Display S3 MMC",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-display-S3-pro",
     "label": "Lilygo T Display S3 PRO",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-display-s3-touch",
     "label": "Lilygo T Display S3 Touch",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-display-s3-touch-mmc",
     "label": "Lilygo T Display S3 Touch MMC",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-display-ttgo",
     "label": "Lilygo T Display Ttgo",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "lilygo-t-embed",
     "label": "Lilygo T Embed",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-embed-cc1101",
     "label": "Lilygo T Embed Cc1101",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-hmi",
     "label": "Lilygo T HMI",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-lora-pager",
     "label": "Lilygo T Lora Pager",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-watch-s3",
     "label": "Lilygo T Watch S3",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t-watch-ultra",
     "label": "Lilygo T Watch Ultra",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "lilygo-t4",
     "label": "Lilygo T4",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "lilygo-t5-epaper-s3-pro",
     "label": "Lilygo T5 Epaper S3 PRO",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "m5stack-atoms3",
     "label": "M5stack Atoms3",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "m5stack-cardputer",
     "label": "M5stack Cardputer",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "m5stack-core16mb",
     "label": "M5stack Core16mb",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "m5stack-core2",
     "label": "M5stack Core2",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "m5stack-core4mb",
     "label": "M5stack Core4mb",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "m5stack-cores3",
     "label": "M5stack Cores3",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "m5stack-cplus1_1",
     "label": "M5stack Cplus1 1",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "m5stack-cplus2",
     "label": "M5stack Cplus2",
     "board": "esp32",
-    "chipFamily": "ESP32-S2"
+    "chipFamily": "ESP32-S2",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "m5stack-dinmeter",
     "label": "M5stack Dinmeter",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "m5stack-paper-mono",
     "label": "M5stack Paper Mono",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "m5stack-stackchan",
     "label": "M5stack Stackchan",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 6553600,
+    "flashRequired": 16777216
   },
   {
     "env": "m5stack-sticks3",
     "label": "M5stack Sticks3",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "m5stack-tab5",
     "label": "M5stack Tab5",
     "board": "esp32p4",
-    "chipFamily": "ESP32-P4"
+    "chipFamily": "ESP32-P4",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "Mako",
     "label": "Mako",
     "board": "esp32c5",
-    "chipFamily": "ESP32-C5"
+    "chipFamily": "ESP32-C5",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "Marauder-Mini",
     "label": "Marauder Mini",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "Marauder-V4-V6",
     "label": "Marauder V4 V6",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "Marauder-v61",
     "label": "Marauder V61",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "Marauder-v7",
     "label": "Marauder V7",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "nm-cyd-c5",
     "label": "NM CYD C5",
     "board": "esp32c5",
-    "chipFamily": "ESP32-C5"
+    "chipFamily": "ESP32-C5",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "Pebble",
     "label": "Pebble",
     "board": "esp32c5",
-    "chipFamily": "ESP32-C5"
+    "chipFamily": "ESP32-C5",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "Phantom_S024R",
     "label": "Phantom S024r",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "reaper",
     "label": "Reaper",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "S3_supermini_madara",
     "label": "S3 Supermini Madara",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "seeedstudio-reterminal-sticky",
     "label": "Seeedstudio Reterminal Sticky",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "seeedstudio-xiao-esp32s3",
     "label": "Seeedstudio Xiao Esp32s3",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "smoochiee-board",
     "label": "Smoochiee Board",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "WaveSentry-R1",
     "label": "Wavesentry R1",
     "board": "esp32",
-    "chipFamily": "ESP32"
+    "chipFamily": "ESP32",
+    "appPartition": 3932160,
+    "flashRequired": 4194304
   },
   {
     "env": "waveshare-c5-35",
     "label": "Waveshare C5 35",
     "board": "esp32c5",
-    "chipFamily": "ESP32-C5"
+    "chipFamily": "ESP32-C5",
+    "appPartition": 5111808,
+    "flashRequired": 8388608
   },
   {
     "env": "waveshare-c5-tft",
     "label": "Waveshare C5 TFT",
     "board": "esp32c5",
-    "chipFamily": "ESP32-C5"
+    "chipFamily": "ESP32-C5",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   },
   {
     "env": "xk404",
     "label": "Xk404",
     "board": "esp32s3",
-    "chipFamily": "ESP32-S3"
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
   }
 ]
