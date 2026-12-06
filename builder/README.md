@@ -93,6 +93,8 @@ The workflow publishes the **merged factory image** produced by `build.py`
 
 ## Deployment
 
+Step-by-step checklist with the exact commands: [`DEPLOY.md`](DEPLOY.md).
+
 1. Push this repo to GitHub (public). The workflow must exist on `main`.
 2. Create a **fine-grained PAT** for the repo with `Actions: read and write`
    only. Do not use a classic token with broad scopes.
