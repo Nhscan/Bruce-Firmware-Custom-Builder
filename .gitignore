@@ -37,3 +37,7 @@ builder/worker/.dev.vars
 builder/worker/.wrangler/
 builder/worker/node_modules/
 builder/web/node_modules/
+
+# Wrangler local state
+builder/.wrangler/
+builder/worker/.wrangler/
