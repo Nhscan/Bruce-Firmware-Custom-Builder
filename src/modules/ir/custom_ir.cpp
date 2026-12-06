@@ -322,7 +322,7 @@ void sendNECCommand(String address, String command, bool hideDefaultUI) {
     uint16_t addressValue = strtoul(address.substring(0, 2).c_str(), nullptr, 16);
     uint16_t commandValue = strtoul(command.substring(0, 2).c_str(), nullptr, 16);
     uint64_t data = irsend.encodeNEC(addressValue, commandValue);
-    irsend.sendNEC(data, 32);
+    irsend.sendNEC(data, 32, 2);
 
     if (bruceConfigPins.irTxRepeats > 0) {
         for (uint8_t i = 1; i <= bruceConfigPins.irTxRepeats; i++) { irsend.sendNEC(data, 32); }
@@ -362,7 +362,7 @@ void sendNECextCommand(String address, String command, bool hideDefaultUI) {
     uint16_t lsbCommand = reverseBits(newCommand, 16);
 
     uint32_t data = ((uint32_t)lsbAddress << 16) | lsbCommand;
-    irsend.sendNEC(data, 32); // Sends MSB first
+    irsend.sendNEC(data, 32, 2); // Sends MSB first
 
     if (bruceConfigPins.irTxRepeats > 0) {
         for (uint8_t i = 1; i <= bruceConfigPins.irTxRepeats; i++) { irsend.sendNEC(data, 32); }
@@ -383,7 +383,7 @@ void sendRC5Command(String address, String command, bool hideDefaultUI) {
     uint8_t addressValue = strtoul(address.substring(0, 2).c_str(), nullptr, 16);
     uint8_t commandValue = strtoul(command.substring(0, 2).c_str(), nullptr, 16);
     uint16_t data = irsend.encodeRC5(addressValue, commandValue);
-    irsend.sendRC5(data, 13);
+    irsend.sendRC5(data, 13, 2);
 
     if (bruceConfigPins.irTxRepeats > 0) {
         for (uint8_t i = 1; i <= bruceConfigPins.irTxRepeats; i++) { irsend.sendRC5(data, 13); }
@@ -406,7 +406,7 @@ void sendRC6Command(String address, String command, bool hideDefaultUI) {
     uint32_t commandValue = strtoul(command.substring(0, 2).c_str(), nullptr, 16);
     uint64_t data = irsend.encodeRC6(addressValue, commandValue);
 
-    irsend.sendRC6(data, 20);
+    irsend.sendRC6(data, 20, 2);
 
     if (bruceConfigPins.irTxRepeats > 0) {
         for (uint8_t i = 1; i <= bruceConfigPins.irTxRepeats; i++) { irsend.sendRC6(data, 20); }

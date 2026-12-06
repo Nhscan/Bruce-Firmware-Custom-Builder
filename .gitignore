@@ -28,3 +28,6 @@ lib/mquickjs_headers/mqjs_stdlib_generator.exe
 # Python
 __pycache__/
 *.pyc
+
+# pioarduino component manager
+src/idf_component.yml

@@ -19,6 +19,31 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 
 ---
 
+## 2026-12-05 — IR Remotes
+
+### Added
+- **IR → Remotes**: on-screen remote with D-pad, OK/Back/Home/Menu, Power,
+  Input, Mute and Vol/Ch rockers. 27 premade remotes are embedded from the
+  Flipper IRDB (TVs + projectors), and **Load .ir from SD** opens any
+  Flipper-format `.ir` file and maps its buttons into the same layout.
+- Hold-to-repeat on every key: a tap sends a short burst, holding streams
+  frames at ~110 ms. Volume/channel/arrows stream full frames; Power streams
+  repeat-only bursts so it cannot toggle twice.
+- RCA Projector and Generic Projector entries.
+
+### Fixed
+- Samsung Ch- uses `11` (the IRDB Samsung file had `Ch_next` and `Ch_prev` on
+  the same code).
+- IR presses no longer leave `SelPress` latched while the button is held, so a
+  single press cannot fire several separate frames.
+
+### Notes
+- Premade data is generated from the Flipper IRDB (GPL-3.0; see
+  `THIRD_PARTY.md`). The generated header is
+  `src/modules/ir/ir_remote_data.h`.
+
+---
+
 ## 2026-12-04 — TV-B-Gone USA + upstream sync `872679ce`
 
 ### Added

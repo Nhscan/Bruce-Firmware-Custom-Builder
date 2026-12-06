@@ -92,6 +92,12 @@ RF
   the full universal power list (Samsung, LG, Sony, NEC/NECext, RC5/RC6,
   Kaseikyo, SIRC and raw captures), so modern US sets are covered; each code is
   sent twice and Back stops the run. Europe keeps the legacy EU table.
+- **IR Remotes** — **IR → Remotes** ships 27 premade TV/projector remotes
+  (Samsung, LG, Sony, Vizio, TCL, Hisense, Panasonic, Philips, Toshiba,
+  Insignia, Sharp, Westinghouse, Onn/Roku, Fire TV; Epson, BenQ, Optoma,
+  ViewSonic, Acer, Dell, Sony, LG, Samsung, Nebula, Vivitek, RCA, generic).
+  D-pad layout, hold-to-repeat on every key, and **Load .ir from SD** for any
+  Flipper-format file.
 - **Display fixes** — a print-overload bug that collapsed single integers to one
   character (RSSI, edge counts, timers) is fixed, and Weather Station restores
   the USB serial TX timeout when you leave it.
@@ -116,6 +122,8 @@ firmware's TFT draw log into PNGs. The rest are in
 | **Weather Station** | **TPMS relearn** |
 | ![Repeater](docs/screenshots/10-repeater.png) | ![Frequency Analyzer](docs/screenshots/11-frequency-analyzer.png) |
 | **Repeater** | **Frequency Analyzer** |
+| ![IR Remotes](docs/screenshots/14-ir-remotes.png) | |
+| **IR Remotes** | |
 
 ### Build and flash this fork
 
