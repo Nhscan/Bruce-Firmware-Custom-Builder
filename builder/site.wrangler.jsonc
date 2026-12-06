@@ -1,0 +1,10 @@
+{
+  // Static UI for the custom firmware builder. Deployed with:
+  //   cd builder && npx wrangler deploy -c site.wrangler.jsonc
+  // The Worker API lives in builder/worker (name: bruce-custom-builder).
+  "name": "bruce-firmware-builder",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./web"
+  }
+}

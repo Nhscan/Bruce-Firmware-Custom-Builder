@@ -5,7 +5,7 @@
 // origin (the default is "/api").
 //
 // Point the page at a Worker on another hostname:
-// window.BRUCE_API_BASE = "https://api.example.com";
+window.BRUCE_API_BASE = "https://bruce-custom-builder.nhscan.workers.dev";
 //
 // Enable Cloudflare Turnstile (site key only, never the secret):
 // window.TURNSTILE_SITE_KEY = "0x4AAAAAAA...";
