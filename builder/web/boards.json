@@ -6,6 +6,84 @@
     "chipFamily": "ESP32-C6"
   },
   {
+    "env": "Awok-Mini",
+    "label": "Awok Mini",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "Awok-Touch",
+    "label": "Awok Touch",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "CYD-2432S028",
+    "label": "CYD 2432s028",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "CYD-2432W328C",
+    "label": "CYD 2432w328c",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "CYD-2432W328C_2",
+    "label": "CYD 2432w328c 2",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "CYD-2432W328R-or-S024R",
+    "label": "CYD 2432w328r OR S024r",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "CYD-2USB",
+    "label": "CYD 2usb",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "CYD-3248S035C",
+    "label": "CYD 3248s035c",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "CYD-3248S035R",
+    "label": "CYD 3248s035r",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "elecrow-24B",
+    "label": "Elecrow 24B",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "elecrow-28B",
+    "label": "Elecrow 28B",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "elecrow-35B",
+    "label": "Elecrow 35B",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "elecrow-35Bv2_2",
+    "label": "Elecrow 35bv2 2",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
     "env": "elecrow-advance-35-s3",
     "label": "Elecrow Advance 35 S3",
     "board": "esp32s3",
@@ -36,8 +114,32 @@
     "chipFamily": "ESP32-C5"
   },
   {
+    "env": "esp32-c5-tft",
+    "label": "Esp32 C5 TFT",
+    "board": "esp32c5",
+    "chipFamily": "ESP32-C5"
+  },
+  {
+    "env": "esp32-c5-tft-ST7789-170x320",
+    "label": "Esp32 C5 TFT St7789 170x320",
+    "board": "esp32c5",
+    "chipFamily": "ESP32-C5"
+  },
+  {
+    "env": "esp32-c5-tft-ST7789-240x320",
+    "label": "Esp32 C5 TFT St7789 240x320",
+    "board": "esp32c5",
+    "chipFamily": "ESP32-C5"
+  },
+  {
     "env": "esp32-s3-devkitc-1",
     "label": "Esp32 S3 Devkitc 1",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "esp32-s3-devkitc-1-psram",
+    "label": "Esp32 S3 Devkitc 1 Psram",
     "board": "esp32s3",
     "chipFamily": "ESP32-S3"
   },
@@ -84,6 +186,12 @@
     "chipFamily": "ESP32-S3"
   },
   {
+    "env": "lilygo-t-deck",
+    "label": "Lilygo T Deck",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
     "env": "lilygo-t-deck-epd-pro",
     "label": "Lilygo T Deck EPD PRO",
     "board": "esp32s3",
@@ -108,8 +216,26 @@
     "chipFamily": "ESP32-S3"
   },
   {
+    "env": "lilygo-t-display-s3-mmc",
+    "label": "Lilygo T Display S3 MMC",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
     "env": "lilygo-t-display-S3-pro",
     "label": "Lilygo T Display S3 PRO",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t-display-s3-touch",
+    "label": "Lilygo T Display S3 Touch",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "lilygo-t-display-s3-touch-mmc",
+    "label": "Lilygo T Display S3 Touch MMC",
     "board": "esp32s3",
     "chipFamily": "ESP32-S3"
   },
@@ -180,8 +306,20 @@
     "chipFamily": "ESP32-S3"
   },
   {
+    "env": "m5stack-core16mb",
+    "label": "M5stack Core16mb",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
     "env": "m5stack-core2",
     "label": "M5stack Core2",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
+    "env": "m5stack-core4mb",
+    "label": "M5stack Core4mb",
     "board": "esp32",
     "chipFamily": "ESP32"
   },
@@ -252,6 +390,12 @@
     "chipFamily": "ESP32"
   },
   {
+    "env": "Marauder-v61",
+    "label": "Marauder V61",
+    "board": "esp32",
+    "chipFamily": "ESP32"
+  },
+  {
     "env": "Marauder-v7",
     "label": "Marauder V7",
     "board": "esp32",
@@ -304,6 +448,12 @@
     "label": "Smoochiee Board",
     "board": "esp32s3",
     "chipFamily": "ESP32-S3"
+  },
+  {
+    "env": "WaveSentry-R1",
+    "label": "Wavesentry R1",
+    "board": "esp32",
+    "chipFamily": "ESP32"
   },
   {
     "env": "waveshare-c5-35",

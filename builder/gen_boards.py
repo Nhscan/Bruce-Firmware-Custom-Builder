@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the builder board manifest from PlatformIO envs."""
+"""Generate the builder board manifest from PlatformIO envs.
+
+Some envs (the CYD family, for instance) do not declare `board =` directly;
+they use `extends =`. Resolve those chains so every flashable board appears in
+the builder.
+"""
 import json
-import os
 import re
 from pathlib import Path
 
@@ -9,20 +13,48 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "builder" / "boards.json"
 OUT_WEB = ROOT / "builder" / "web" / "boards.json"
 
+# Launcher images are not full Bruce firmware and must not be offered.
+SKIP_PREFIXES = ("LAUNCHER_",)
+SKIP_ENVS = {"NewDeviceModel"}
 
-def envs_from(path: Path):
-    text = path.read_text(encoding="utf-8", errors="ignore")
-    out = []
-    for m in re.finditer(r"^\[env:([^\]]+)\]", text, re.M):
-        name = m.group(1).strip()
-        chunk = text[m.end():]
-        nxt = re.search(r"^\[", chunk, re.M)
-        body = chunk[: nxt.start()] if nxt else chunk
-        board = re.search(r"^board\s*=\s*(\S+)", body, re.M)
-        if not board:
+
+def parse_sections(path: Path):
+    """Return {section_name: {key: value}} for one ini file."""
+    sections = {}
+    current = None
+    for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        header = re.match(r"^\s*\[([^\]]+)\]", line)
+        if header:
+            current = header.group(1).strip()
+            sections.setdefault(current, {})
             continue
-        out.append((name, board.group(1).strip(), path))
-    return out
+        if current is None or line.lstrip().startswith(";"):
+            continue
+        item = re.match(r"^\s*([A-Za-z0-9_.\-]+)\s*=\s*(.*)$", line)
+        if item:
+            sections[current][item.group(1).strip()] = item.group(2).strip()
+    return sections
+
+
+def resolve_board(name, sections, seen=None):
+    """Follow `extends` (which may be a comma list) until a board is found."""
+    seen = seen or set()
+    if name in seen:
+        return ""
+    seen.add(name)
+    section = sections.get(name) or sections.get("env:" + name) or {}
+    board = section.get("board", "").split(";")[0].strip()
+    if board:
+        return board
+    extends = section.get("extends", "")
+    for part in extends.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        board = resolve_board(part, sections, seen)
+        if board:
+            return board
+    return ""
 
 
 def board_mcu(board):
@@ -82,17 +114,29 @@ def pretty(env):
 
 
 def main():
+    files = list((ROOT / "boards").rglob("*.ini")) + [ROOT / "platformio.ini"]
+
+    sections = {}
+    for path in files:
+        for name, values in parse_sections(path).items():
+            sections.setdefault(name, values)
+
     found = {}
-    for path in list((ROOT / "boards").rglob("*.ini")) + [ROOT / "platformio.ini"]:
-        for env, board, src in envs_from(path):
-            if env in found or env == "NewDeviceModel":
-                continue
-            found[env] = {
-                "env": env,
-                "label": pretty(env),
-                "board": board,
-                "chipFamily": chip_family(board, env),
-            }
+    for name in sections:
+        if not name.startswith("env:"):
+            continue
+        env = name[4:].strip()
+        if not env or env in SKIP_ENVS or env.startswith(SKIP_PREFIXES):
+            continue
+        board = resolve_board(name, sections)
+        if not board:
+            continue
+        found[env] = {
+            "env": env,
+            "label": pretty(env),
+            "board": board,
+            "chipFamily": chip_family(board, env),
+        }
 
     boards = sorted(found.values(), key=lambda x: x["label"].lower())
     OUT.parent.mkdir(parents=True, exist_ok=True)
