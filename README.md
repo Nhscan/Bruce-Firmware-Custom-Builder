@@ -147,7 +147,8 @@ compiles a custom image in GitHub Actions and flashes it over Web Serial.
 - Cloudflare Pages/Worker + GitHub Actions are free for this public repo.
   Deployment and abuse-control details are in [`builder/README.md`](builder/README.md).
 
-The code is in place; Cloudflare deployment is the remaining step.
+**Live:** https://bruce-firmware-builder.nhscan.workers.dev — pick a board, choose
+Base/Full/custom apps, build in Actions, then install over USB from Chrome or Edge.
 
 ### Build and flash this fork
 
