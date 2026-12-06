@@ -40,6 +40,11 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 - Credentials live only in `/BruceHA/config.json` on the SD card. Nothing is
   compiled into the firmware or committed to the repository.
 
+### Changed
+- Repository renamed to **Bruce-Firmware-Custom-Builder**.
+- README gallery uses compact animated GIFs for Smart Home and IR Remotes.
+
+
 ---
 
 ## 2026-12-05 — IR Remotes

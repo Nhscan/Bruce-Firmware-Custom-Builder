@@ -329,8 +329,9 @@ void stats() {
         int picked = -1;
         options = {};
         for (size_t i = 0; i < entities.size(); i++) {
-            String label = entities[i].name + ": " + entities[i].state;
+            String label = "[" + entities[i].state;
             if (entities[i].unit.length()) label += " " + entities[i].unit;
+            label += "] " + entities[i].name;
             options.emplace_back(label, [&picked, i]() { picked = (int)i; });
         }
         options.emplace_back("Back", [&picked]() { picked = -1; });

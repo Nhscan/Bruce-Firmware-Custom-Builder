@@ -32,7 +32,7 @@ package.
 > [`RF_TOOLS.md`](RF_TOOLS.md) for the feature map, protocol notes and the
 > host-side codec regression test.
 
-> **[Download the latest build](https://github.com/Nhscan/bruce-firmware-RFtools/releases/latest)**
+> **[Download the latest build](https://github.com/Nhscan/Bruce-Firmware-Custom-Builder/releases/latest)**
 > — `Bruce-RF-Tools-v1.0-t-embed-cc1101-factory.bin` flashes at `0x0` (full
 > image, easiest), or `…-app.bin` at `0x10000` (app-only update).
 
@@ -127,8 +127,8 @@ firmware's TFT draw log into PNGs. The rest are in
 | **Weather Station** | **TPMS relearn** |
 | ![Repeater](docs/screenshots/10-repeater.png) | ![Frequency Analyzer](docs/screenshots/11-frequency-analyzer.png) |
 | **Repeater** | **Frequency Analyzer** |
-| ![IR Remotes](docs/screenshots/14-ir-remotes.png) | |
-| **IR Remotes** | |
+| ![Smart Home](docs/screenshots/smart-home.gif) | ![IR Remotes](docs/screenshots/ir-remotes.gif) |
+| **Smart Home** | **IR Remotes** |
 
 ### Build and flash this fork
 
