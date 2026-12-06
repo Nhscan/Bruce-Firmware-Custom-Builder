@@ -74,7 +74,7 @@ npx wrangler deploy -c site.wrangler.jsonc
 `builder/web/config.js` points the page at the API:
 
 ```js
-window.BRUCE_API_BASE = "https://bruce-custom-builder.nhscan.workers.dev";
+window.BRUCE_API_BASE = "https://bruce-custom-builder.nhscan.workers.dev/api";
 ```
 
 When the API or site hostname changes, update both `config.js` and

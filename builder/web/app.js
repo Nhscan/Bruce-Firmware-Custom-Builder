@@ -13,13 +13,19 @@
 // ---------------------------------------------------------------------------
 
 /**
- * Base URL of the Cloudflare Worker API. Same-origin by default. Override it
- * from a small inline script before this file loads, e.g. when the Worker is
- * served from its own hostname:
- *   <script>window.BRUCE_API_BASE = "https://api.example.com";</script>
+ * Base URL of the Cloudflare Worker API, always ending in /api. Same-origin by
+ * default. Override it in config.js, e.g. when the Worker is on its own host:
+ *   window.BRUCE_API_BASE = "https://api.example.com";
+ * A value that already ends in /api is used as-is.
  */
-const API_BASE =
-  (typeof window !== "undefined" && window.BRUCE_API_BASE) || "/api";
+function normalizeApiBase(value) {
+  const trimmed = String(value || "").trim().replace(/\/+$/, "");
+  if (!trimmed) return "/api";
+  return /\/api$/.test(trimmed) ? trimmed : trimmed + "/api";
+}
+const API_BASE = normalizeApiBase(
+  typeof window !== "undefined" ? window.BRUCE_API_BASE || "/api" : "/api",
+);
 
 /**
  * Turnstile *site* key. Set it via `window.TURNSTILE_SITE_KEY` (or paste it
