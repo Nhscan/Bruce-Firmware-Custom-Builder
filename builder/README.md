@@ -98,25 +98,16 @@ The workflow publishes the **merged factory image** produced by `build.py`
 
 ## Deployment
 
-Step-by-step checklist with the exact commands: [`DEPLOY.md`](DEPLOY.md).
+Live:
 
-1. Push this repo to GitHub (public). The workflow must exist on `main`.
-2. Create a **fine-grained PAT** for the repo with `Actions: read and write`
-   only. Do not use a classic token with broad scopes.
-3. Cloudflare:
-   - Create a KV namespace: `npx wrangler kv namespace create QUOTA`.
-   - Put its id in `worker/wrangler.toml`.
-   - `npx wrangler secret put GITHUB_TOKEN` (the PAT).
-   - Optional: `npx wrangler secret put TURNSTILE_SECRET`.
-   - `npx wrangler deploy`.
-4. Cloudflare Pages: deploy `builder/web` as the site (no build command,
-   output directory `.`). If the Worker is on its own hostname, set
-   `window.BRUCE_API_BASE` in `builder/web/config.js`; otherwise route
-   `/api/*` to the Worker on the same hostname.
-5. Turnstile: create a widget and put the site key in
-   `builder/web/config.js` (`window.TURNSTILE_SITE_KEY`), secret in the Worker.
-6. Web Serial requires **HTTPS** and Chrome/Edge on desktop. Android is a
-   download-only path for now.
+- site: `https://bruce-firmware-builder.nhscan.workers.dev`
+- API: `https://bruce-custom-builder.nhscan.workers.dev`
+
+Both run on Cloudflare Workers: `builder/worker` is the API,
+`builder/site.wrangler.jsonc` deploys `builder/web` as an assets-only Worker.
+Step-by-step instructions and troubleshooting: [`DEPLOY.md`](DEPLOY.md).
+
+Open the site in desktop Chrome/Edge; Web Serial requires HTTPS.
 
 ## Abuse controls
 

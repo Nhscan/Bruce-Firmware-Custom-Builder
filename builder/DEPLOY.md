@@ -1,16 +1,21 @@
-# Deploying the builder (checklist)
+# Deploying the builder
 
-This is the short, copy-paste version of the deployment section in
-[`README.md`](README.md). Do this once; afterwards users only need the website.
+The builder is deployed on Cloudflare Workers (the current form of Pages):
+one Worker serves the API, one assets-only Worker serves the static site.
+GitHub Actions does the compilation.
+
+Live:
+
+- site: `https://bruce-firmware-builder.nhscan.workers.dev`
+- API: `https://bruce-custom-builder.nhscan.workers.dev`
 
 You need:
 
 - the public GitHub repo **Nhscan/Bruce-Firmware-Custom-Builder**
-- a Cloudflare account (free plan is enough)
-- a domain on Cloudflare (this project uses `computerfreek.com`)
+- a Cloudflare account with `wrangler login`
+- one fine-grained GitHub token
 
-Nothing here is committed to the repo: the GitHub token and the Turnstile
-secret live only in Cloudflare.
+Nothing secret is committed. The GitHub token exists only as a Worker secret.
 
 ---
 
@@ -18,16 +23,13 @@ secret live only in Cloudflare.
 
 1. GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate new.
 2. Repository access: **Only select repositories** → `Nhscan/Bruce-Firmware-Custom-Builder`.
-3. Permissions:
-   - **Actions: Read and write** (dispatch workflows, read runs/artifacts)
-   - **Contents: Read-only** (only needed if you later switch the Worker to read repo files)
-   - Metadata: Read-only is added automatically.
-4. Expiration: 90 days is fine; note the date.
-5. Copy the `github_pat_...` value — you will paste it once as a Worker secret.
+3. **Permissions → Repository permissions → Add permissions → Actions**, then set
+   the Actions access dropdown to **Read and write**. Metadata stays read-only.
+   Nothing else is needed.
+4. Expiration: 90 days. Note the date.
+5. Copy `github_pat_...` and keep it out of the repo and out of chat.
 
-No other scopes. Do not create a classic token.
-
-## 2. Cloudflare KV (quota counters)
+## 2. Cloudflare login and KV
 
 ```powershell
 cd builder\worker
@@ -35,7 +37,7 @@ npx wrangler login
 npx wrangler kv namespace create QUOTA
 ```
 
-Copy the returned `id` into `wrangler.toml`:
+Put the returned id in `wrangler.toml`:
 
 ```toml
 [[kv_namespaces]]
@@ -43,92 +45,83 @@ binding = "QUOTA"
 id = "the-returned-id"
 ```
 
-## 3. Worker secrets and deploy
+## 3. Worker API
 
 ```powershell
 cd builder\worker
-npx wrangler secret put GITHUB_TOKEN      # paste the github_pat_... token
-npx wrangler secret put TURNSTILE_SECRET  # optional, only if using Turnstile
+npx wrangler secret put GITHUB_TOKEN   # paste the token, or pipe it from a file
 npx wrangler deploy
 ```
 
-Set `ALLOWED_ORIGIN` in `wrangler.toml` to the Pages origin before the final
-deploy, for example `https://builder.computerfreek.com` (no trailing slash).
-Keep `"*"` only while testing.
+`wrangler.toml` holds the non-secret configuration:
 
-Optional custom domain: Worker → Settings → Domains & Routes → add
-`api.computerfreek.com`, then set `window.BRUCE_API_BASE` in
-`builder/web/config.js` to `https://api.computerfreek.com`.
+- `GITHUB_REPO` — the repository that has `.github/workflows/custom-builder.yml`
+- `ALLOWED_ORIGIN` — the site origin, with no trailing slash
+- `BOARDS_URL` / `APPS_URL` — raw manifests from `main`
 
-## 4. Cloudflare Pages (the site)
+Optional Turnstile: `npx wrangler secret put TURNSTILE_SECRET`, then set
+`window.TURNSTILE_SITE_KEY` in `builder/web/config.js`.
 
-- Create a Pages project from the GitHub repo.
-- Framework preset: **None**
-- Build command: *(empty)*
-- Build output directory: `builder/web`
-- Root directory: `/`
+## 4. Static site
 
-There is no build step: `boards.json`, `apps.json` and `config.js` are
-committed next to `index.html`.
+The site is an assets-only Worker defined by `builder/site.wrangler.jsonc`:
 
-Add the custom domain (for example `builder.computerfreek.com`). Pages serves
-HTTPS, which Web Serial requires.
+```powershell
+cd builder
+npx wrangler deploy -c site.wrangler.jsonc
+```
 
-If the Worker is on `computerfreek.com/api/*` instead of its own hostname,
-leave `config.js` empty and add a Worker route for that hostname.
+`builder/web/config.js` points the page at the API:
 
-## 5. Turnstile (recommended)
+```js
+window.BRUCE_API_BASE = "https://bruce-custom-builder.nhscan.workers.dev";
+```
 
-1. Cloudflare dashboard → Turnstile → Add site → hostname of the Pages site.
-2. Put the **site key** in `builder/web/config.js`:
+When the API or site hostname changes, update both `config.js` and
+`ALLOWED_ORIGIN`, then redeploy in either order.
 
-   ```js
-   window.TURNSTILE_SITE_KEY = "0x4AAAAAAA...";
-   ```
+## 5. Custom domains (optional)
 
-3. Put the **secret key** in the Worker: `npx wrangler secret put TURNSTILE_SECRET`.
-4. Redeploy Pages (edit `config.js`) and the Worker.
-
-Without it the builder still works, but per-IP quotas are the only protection.
+Workers → `bruce-custom-builder` → Settings → Domains & Routes → add
+`api.computerfreek.com`; same for `bruce-firmware-builder` with
+`builder.computerfreek.com`. Then set `ALLOWED_ORIGIN` and
+`window.BRUCE_API_BASE` to the new origins and redeploy.
 
 ## 6. Verify
 
 ```powershell
-# Worker is alive
-curl https://api.computerfreek.com/api/health
+curl https://bruce-custom-builder.nhscan.workers.dev/api/health
+curl https://bruce-custom-builder.nhscan.workers.dev/api/boards
 
-# Manifests are served and cached
-curl https://api.computerfreek.com/api/boards
-curl https://api.computerfreek.com/api/apps
-
-# One real build (replace the URL with your Worker)
-curl -X POST https://api.computerfreek.com/api/build `
+curl -X POST https://bruce-custom-builder.nhscan.workers.dev/api/build `
   -H "Content-Type: application/json" `
   -d '{"board":"lilygo-t-embed-cc1101","apps":["config","wifi","ble","files","scripts","clock"],"branch":"main"}'
 ```
 
-Then open `https://builder.computerfreek.com`, pick the board, keep **Base**,
-press build, wait, download, and try **Install via USB** in Chrome/Edge.
+The POST returns `{"runId": ...}`. Poll `/api/build/<runId>` until `conclusion`
+is `success`, then download `/api/artifact/<runId>` (a ZIP with the merged
+factory image) or use the website.
 
 ## 7. Ongoing
 
-- Watch the Actions tab: each build is one run of **Custom firmware builder**.
-- Rotate the PAT before it expires; update `GITHUB_TOKEN` with
-  `npx wrangler secret put GITHUB_TOKEN` and redeploy if needed.
-- Revoking the PAT immediately disables the builder.
-- Quotas: 3 builds/IP/day and 100/day globally (KV, UTC day keys). Adjust
+- Every build is one **Custom firmware builder** run in the Actions tab.
+- Quotas: 3 builds/IP/day, 100/day globally (KV, UTC day keys). Adjust
   `QUOTA_PER_IP` / `QUOTA_GLOBAL` in `builder/worker/src/index.js`.
-- Public artifacts are downloadable by run id for 3 days; the Worker proxies
-  them so the GitHub token never reaches the browser.
+- Rotate the token before it expires: `npx wrangler secret put GITHUB_TOKEN`,
+  then `npx wrangler deploy`.
+- Revoking the token disables builds immediately. The site keeps working.
+- Artifacts are downloadable by run id for 3 days; the Worker proxies them so
+  the GitHub token never reaches the browser.
 
 ## Troubleshooting
 
 | Symptom | Cause |
 | --- | --- |
-| `401` from `/api/build` | `GITHUB_TOKEN` missing/invalid or lacks Actions write |
+| `server_misconfigured` | `GITHUB_TOKEN` secret missing |
+| `401` / `403` from build | token expired or lacks Actions read/write on the repo |
 | `400 unknown_board` / `unknown_app` | manifests out of date; run `python builder\gen_boards.py` |
-| `400 missing_dependencies` | selection dropped a required app (e.g. `rf` for `rf_tools`) |
-| `404 workflow not found` | `.github/workflows/custom-builder.yml` not on the default branch |
-| `429` | daily quota reached; wait for UTC midnight or raise the limits |
-| Build succeeds, install fails | use Chrome/Edge on desktop over HTTPS; Android is download-only |
-| Turnstile loop | site key in `config.js` and secret in the Worker must be from the same widget |
+| `400 missing_dependencies` | selection dropped a required app (`rf` for `rf_tools`, etc.) |
+| `429` | daily quota; wait for UTC midnight or raise the limits |
+| CORS error in the browser | `ALLOWED_ORIGIN` must exactly match the site origin |
+| `404 workflow not found` | the workflow is not on the default branch |
+| Install fails | use desktop Chrome/Edge over HTTPS; Android is download-only |
