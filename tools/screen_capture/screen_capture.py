@@ -387,8 +387,8 @@ def main():
             for _ in range(int(step["back"])):
                 dev.send("nav esc")
                 dev.pump(0.7)
-        if "settle" in step:
-            dev.pump(float(step["settle"]))
+        if "settle" in step or "sleep" in step:
+            dev.pump(float(step.get("settle", step.get("sleep", 0))))
         if ok and "save" in step:
             path = os.path.join(args.out, step["save"])
             screen.img.save(path)

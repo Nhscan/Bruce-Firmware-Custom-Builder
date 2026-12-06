@@ -45,6 +45,11 @@ only authenticates, validates, rate-limits and proxies.
 - **Custom** — any mix; dependencies are enforced (`rf_tools` → `rf`,
   `ir_remotes` → `ir`, `smart_home` → `wifi`). Config is always included.
 
+![Base main menu](../docs/screenshots/base-menu.png)
+
+Base on a T-Embed CC1101: Config, WiFi, BLE, Files, JS interpreter and Clock
+only — no RF/IR/NRF24/LoRa/FM/GPS/RFID/Others/Wire Tools and no fork apps.
+
 ## Local development
 
 ```powershell

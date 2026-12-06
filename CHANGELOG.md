@@ -46,6 +46,10 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
   setup.
 - No credentials are stored in the repo; the Worker keeps the GitHub token as
   a secret and the device config stays on the SD card.
+- Verified on hardware: a Base image booted with only the six selected apps, and
+  the Full image restored Smart Home and the other menus.
+- `tools/screen_capture` now honours the documented `sleep` step (it previously
+  only read `settle`, so captures came out empty).
 
 ---
 
