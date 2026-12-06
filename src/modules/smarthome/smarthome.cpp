@@ -245,6 +245,51 @@ void dashboard(FS *fs) {
     }
 }
 
+void sensor_detail(const HaEntity &e) {
+    const uint16_t bg = bruceConfig.bgColor;
+    const uint16_t pri = bruceConfig.priColor;
+    tft.fillScreen(bg);
+    drawMainBorder();
+    tft.setTextDatum(TL_DATUM);
+    tft.setTextSize(1);
+    tft.setTextColor(getColorVariation(pri), bg);
+    tft.setCursor(8, 24);
+    tft.print("Sensor");
+
+    // Name, wrapped to three lines.
+    tft.setTextColor(pri, bg);
+    int y = 42;
+    String rest = e.name;
+    for (int line = 0; line < 3 && rest.length(); line++) {
+        int cut = min((int)rest.length(), 50);
+        if (cut < (int)rest.length()) {
+            int space = rest.lastIndexOf(' ', cut);
+            if (space > 10) cut = space;
+        }
+        tft.setCursor(8, y);
+        tft.print(rest.substring(0, cut));
+        rest = rest.substring(cut);
+        rest.trim();
+        y += 12;
+    }
+
+    // Value, sized to fit.
+    String value = e.state;
+    if (e.unit.length()) value += " " + e.unit;
+    tft.setTextColor(pri, bg);
+    tft.setTextSize(value.length() > 14 ? 2 : 3);
+    tft.setCursor(8, 96);
+    tft.print(value);
+
+    tft.setTextSize(1);
+    tft.setTextColor(getColorVariation(pri), bg);
+    tft.setCursor(8, tftHeight - 30);
+    tft.print(e.id);
+    tft.setCursor(8, tftHeight - 16);
+    tft.print("SEL / ESC: back");
+    while (!check(EscPress) && !check(SelPress)) delay(20);
+}
+
 void stats() {
     if (!cfg.token.length()) {
         displayWarning("Set your HA token in Setup", true);
@@ -271,6 +316,15 @@ void stats() {
         return;
     }
 
+    // Prefer real measurements (unit present) and binary sensors; hide the
+    // version/text sensors that HA exposes for add-ons.
+    std::vector<HaEntity> shown;
+    for (const auto &e : entities) {
+        if (e.state == "unavailable" || e.state == "unknown") continue;
+        if (e.unit.length() || e.state == "on" || e.state == "off") shown.push_back(e);
+    }
+    if (!shown.empty()) entities.swap(shown);
+
     while (true) {
         int picked = -1;
         options = {};
@@ -283,11 +337,7 @@ void stats() {
         loopOptions(options, MENU_TYPE_SUBMENU, "Sensors / Stats");
         if (picked < 0) return;
 
-        const HaEntity &e = entities[picked];
-        String body = e.name + "\n" + e.state;
-        if (e.unit.length()) body += " " + e.unit;
-        body += "\n\n" + e.id;
-        displayInfo(body, true);
+        sensor_detail(entities[picked]);
     }
 }
 

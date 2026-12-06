@@ -26,8 +26,11 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 - **Lights & Switches**: Home Assistant REST dashboard using the template API
   (compact response even on a busy install) with live state, toggle, and
   scene/script run. A tap updates the row optimistically; **Refresh** reloads.
-- **Sensors / Stats**: sensor and binary-sensor list; selecting one shows its
-  value, unit and entity ID.
+- **Sensors / Stats**: sensor and binary-sensor list, filtered to real
+  measurements (units present) and binary states so add-on version/text sensors
+  are hidden. Selecting one opens a full-screen name/value/unit/entity view.
+- **Lights & Switches** toggles update the row immediately; **Refresh** reloads
+  from HA.
 - **WiFi auto-connect**: uses the SSID/password in the config when present,
   otherwise opens Bruce's normal WiFi scan/connect menu.
 - **Setup**: HA URL and long-lived token, WiFi SSID/password, MQTT host/user/pass
