@@ -1,0 +1,54 @@
+name: Builder manifests
+
+on:
+  push:
+    paths:
+      - "builder/**"
+      - "include/app_flags.h"
+      - ".github/workflows/builder-check.yml"
+  pull_request:
+    paths:
+      - "builder/**"
+      - "include/app_flags.h"
+      - ".github/workflows/builder-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check manifests
+        run: python builder/check.py
+
+      - name: Validate a base and a full selection
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          boards = json.load(open("builder/boards.json", encoding="utf-8"))
+          env = next(b["env"] for b in boards if b["env"] == "lilygo-t-embed-cc1101")
+          for apps in ("config,wifi,ble,files,scripts,clock", "all"):
+              e = dict(os.environ, BOARD=env, APPS=apps)
+              out = subprocess.run(["python", "builder/validate_build.py"], env=e,
+                                   capture_output=True, text=True)
+              if out.returncode:
+                  raise SystemExit(out.stderr or out.stdout)
+              print(out.stdout.splitlines()[1])
+          print("validate_build.py OK")
+          PY
+
+      - name: Syntax check JavaScript
+        run: |
+          node --check builder/web/app.js
+          node --check builder/worker/src/index.js

@@ -33,6 +33,11 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
   runner and uploads it as an artifact.
 - Cloudflare Worker API (`builder/worker`) for allowlisted dispatch, quotas,
   Turnstile and artifact streaming, plus a static Pages UI (`builder/web`).
+- `builder/check.py` plus the `Builder manifests` CI workflow catch catalog,
+  preset, board and flag drift.
+- The build workflow now publishes only the merged `Bruce-<env>.bin` factory
+  image and refuses partial files; all user input reaches the shell via env
+  vars.
 
 ### Notes
 - Local base build (Config/WiFi/BLE/Files/JS/Clock only) is about 4.37 MB vs

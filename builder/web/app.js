@@ -12,15 +12,22 @@
 // Configuration
 // ---------------------------------------------------------------------------
 
-/** Base URL of the Cloudflare Worker API. Same-origin by default. */
-const API_BASE = "/api";
+/**
+ * Base URL of the Cloudflare Worker API. Same-origin by default. Override it
+ * from a small inline script before this file loads, e.g. when the Worker is
+ * served from its own hostname:
+ *   <script>window.BRUCE_API_BASE = "https://api.example.com";</script>
+ */
+const API_BASE =
+  (typeof window !== "undefined" && window.BRUCE_API_BASE) || "/api";
 
 /**
- * TODO: paste your Cloudflare Turnstile *site* key here to enable the
- * anti-abuse widget. Leave empty to disable Turnstile entirely. The matching
- * secret key belongs in the Worker, never in this file.
+ * Turnstile *site* key. Set it via `window.TURNSTILE_SITE_KEY` (or paste it
+ * below) to enable the anti-abuse widget. Leave empty to disable Turnstile.
+ * The matching secret key belongs in the Worker, never in this file.
  */
-const TURNSTILE_SITE_KEY = "";
+const TURNSTILE_SITE_KEY =
+  (typeof window !== "undefined" && window.TURNSTILE_SITE_KEY) || "";
 
 const APPS_URL = "./apps.json";
 const BOARDS_URL = "./boards.json";

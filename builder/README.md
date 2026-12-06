@@ -31,6 +31,7 @@ only authenticates, validates, rate-limits and proxies.
 | `apps.json` | Catalog: app IDs, display labels, groups, compile flags, dependencies, Base/Full presets |
 | `boards.json` | Generated PlatformIO env manifest used by the UI and Worker |
 | `gen_boards.py` | Regenerates `boards.json` and copies the catalog into `web/` |
+| `check.py` | Consistency checks for the catalog, presets, boards and `app_flags.h` |
 | `validate_build.py` | Server-side validation and `-D` flag generation |
 | `.github/workflows/custom-builder.yml` | Builds and uploads the firmware artifact |
 | `worker/` | Cloudflare Worker API (dispatch, poll, quota, artifact stream) |
@@ -49,6 +50,9 @@ only authenticates, validates, rate-limits and proxies.
 ```powershell
 # regenerate the board/catalog manifests
 python builder\gen_boards.py
+
+# check catalog/board/flag consistency (also runs in CI on builder changes)
+python builder\check.py
 
 # validate a selection (prints the -D flags)
 $env:BOARD="lilygo-t-embed-cc1101"
@@ -74,6 +78,18 @@ copies both):
 cd builder\web
 python -m http.server 8080
 ```
+
+## Output image
+
+The workflow publishes the **merged factory image** produced by `build.py`
+(`Bruce-<env>.bin`: bootloader + partition table + application), renamed to
+`firmware.bin` inside the artifact. ESP Web Tools flashes it at offset `0`.
+
+- The workflow refuses to publish anything smaller than 1 MB or anything other
+  than the merged image, so an app-only `.bin` can never be flashed at `0x0`.
+- Flashing a merged image writes the partition table too. If the selection uses
+  a different partition layout (for example the enlarged T-Embed app partition),
+  internal LittleFS is recreated once on first boot.
 
 ## Deployment
 

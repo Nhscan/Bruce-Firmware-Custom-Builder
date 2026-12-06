@@ -25,6 +25,20 @@ if not any(b["env"] == board for b in BOARDS):
     sys.exit(f"unknown board: {board}")
 
 by_id = {a["id"]: a for a in CATALOG}
+
+# Guard against drift between the catalog and include/app_flags.h: every
+# catalog flag must be declared, and every declared BRUCE_APP_* flag must be
+# selectable in the catalog (otherwise it can never be turned off).
+import re
+
+flags_header = (ROOT / "include" / "app_flags.h").read_text(encoding="utf-8")
+declared = set(re.findall(r"^#ifndef\s+(BRUCE_APP_[A-Z0-9_]+)", flags_header, re.M))
+catalog_flags = {a["flag"] for a in CATALOG if a.get("flag")}
+if catalog_flags - declared:
+    sys.exit("flags missing from include/app_flags.h: " + ", ".join(sorted(catalog_flags - declared)))
+if declared - catalog_flags:
+    sys.exit("flags not in builder/apps.json: " + ", ".join(sorted(declared - catalog_flags)))
+
 if apps_raw == "all" or apps_raw == "":
     selected = set(by_id)
 else:
