@@ -1721,10 +1721,16 @@ async function prepareArtifact(buffer, board) {
   const binName = pickBin(binNames);
   const bytes = files[binName];
   const blob = new Blob([bytes], { type: "application/octet-stream" });
-  const downloadName = (binName.split("/").pop() || "firmware.bin").replace(
-    /[^\w.\-]+/g,
-    "_"
-  );
+  const envName =
+    (state.buildBoard && state.buildBoard.env) ||
+    (board && board.env) ||
+    "";
+  const baseName = binName.split("/").pop() || "firmware.bin";
+  const prettyName =
+    /^(firmware|app|project)\.bin$/i.test(baseName) && envName
+      ? `Bruce-${envName}.bin`
+      : baseName;
+  const downloadName = prettyName.replace(/[^\w.\-]+/g, "_");
 
   cleanupUrls();
   const binUrl = URL.createObjectURL(blob);
