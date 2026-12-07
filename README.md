@@ -40,9 +40,10 @@ T-Embed CC1101 and usable on other CC1101 boards.
 > [`RF_TOOLS.md`](RF_TOOLS.md) for the feature map, protocol notes and the
 > host-side codec regression test.
 
-> **[Download the latest build](https://github.com/Nhscan/Bruce-Firmware-Custom-Builder/releases/latest)**
-> — `Bruce-RF-Tools-v1.0-t-embed-cc1101-factory.bin` flashes at `0x0` (full
-> image, easiest), or `…-app.bin` at `0x10000` (app-only update).
+> **Prebuilt image:** [latest release](https://github.com/Nhscan/Bruce-Firmware-Custom-Builder/releases/latest)
+> (`v1.0.1-rf-tools`, RF Tools only). For the current build with **IR Remotes**
+> and **Smart Home**, use the [browser builder](https://bruce-firmware-builder.nhscan.workers.dev)
+> and pick your board and apps.
 
 The RF menu is consolidated: stock apps — including the standalone **SubGHZ**
 app — stay at the top level, and all custom apps live under **RF Tools**.
