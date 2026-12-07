@@ -12,6 +12,8 @@ public:
     void quickLoop();
 
     String loop_headless(int max_loops);
+    void listen(int seconds);
+    String read_one(int seconds);
 
 private:
     bool _read_signal = false;

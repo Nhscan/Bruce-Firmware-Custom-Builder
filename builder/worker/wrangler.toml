@@ -5,6 +5,11 @@ workers_dev = true
 
 # Create with: npx wrangler kv namespace create QUOTA
 # Then replace the placeholder id below with the returned namespace id.
+[[d1_databases]]
+binding = "DB"
+database_name = "bruce-builder-stats"
+database_id = "6dfa394c-9068-4a98-9629-0301a0f8367c"
+
 [[kv_namespaces]]
 binding = "QUOTA"
 id = "ec721d90cd05430e9346ec50445aba62"
@@ -16,6 +21,10 @@ GITHUB_REPO = "Nhscan/Bruce-Firmware-Custom-Builder"
 # Set to your static site origin in production (no trailing slash), e.g.
 # "https://builder.example.com". "*" is intended for local development only.
 ALLOWED_ORIGIN = "https://bruce-firmware-builder.nhscan.workers.dev"
+
+# Optional comma-separated ASNs to refuse builds from (VPN/hosting ranges).
+# Aggregate build counts per ASN are recorded in D1 and shown in /stats.html.
+# BLOCKED_ASNS = "12345,67890"
 
 # Optional overrides. The Worker also has these defaults built in.
 # Manifests are bundled at deploy time; set these only to override them.

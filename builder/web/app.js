@@ -41,6 +41,38 @@ const ADMIN_KEY_STORAGE = "bruce.builder.adminKey";
 const APPS_URL = "./apps.json";
 const BOARDS_URL = "./boards.json";
 
+// Aggregate usage events; no cookies and no personal data.
+function track(name) {
+  try {
+    const payload = JSON.stringify({ name });
+    if (navigator.sendBeacon) {
+      const ok = navigator.sendBeacon(
+        `${API_BASE}/event`,
+        new Blob([payload], { type: "application/json" })
+      );
+      if (ok) return;
+    }
+    fetch(`${API_BASE}/event`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    /* analytics must never break the builder */
+  }
+}
+
+function trackVisit() {
+  try {
+    if (sessionStorage.getItem("bruce.visited")) return;
+    sessionStorage.setItem("bruce.visited", "1");
+  } catch {
+    /* storage disabled: still count the visit */
+  }
+  track("visit");
+}
+
 const POLL_INTERVAL_MS = 5_000;
 const BUILD_TIMEOUT_MS = 30 * 60 * 1_000;
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -194,6 +226,7 @@ function init() {
   resetStatus();
   initTurnstile();
   log("Builder ready.");
+  trackVisit();
   loadBoards();
   loadApps();
 }
@@ -216,6 +249,8 @@ function bindEvents() {
       /* ignore */
     }
   });
+  els.downloadLink.addEventListener("click", () => track("download"));
+  els.installButton.addEventListener("click", () => track("install"));
   els.oversizeCheck.addEventListener("change", () => {
     state.allowOversize = els.oversizeCheck.checked;
     syncControls();
@@ -1209,6 +1244,7 @@ function startBuildUI(board) {
 }
 
 function failBuild(message, options = {}) {
+  track("build_fail");
   const step = options.step || state.currentStep || "dispatching";
 
   stopBuildTimers();
@@ -1797,6 +1833,7 @@ function pickBin(names) {
 }
 
 function showResult(artifact) {
+  track("build_success");
   els.fileName.textContent = artifact.name;
   els.fileSize.textContent = formatBytes(artifact.size);
   els.downloadLink.href = artifact.binUrl;

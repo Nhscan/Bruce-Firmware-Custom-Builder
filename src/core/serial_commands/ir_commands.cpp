@@ -1,6 +1,7 @@
 #include "ir_commands.h"
 #include "core/sd_functions.h"
 #include "helpers.h"
+#include "core/display.h"
 #include "modules/ir/custom_ir.h"
 #include "modules/ir/ir_read.h"
 #include <ArduinoJson.h>
@@ -28,9 +29,44 @@ uint32_t irRxCallback(cmd *c) {
 
     serialDevice->println("Waiting for signal...");
     String r = i->loop_headless(10); // 10s timeout
-    if (r.length() == 0) return false;
+    // Always release the IR timer: a timeout used to leak the IRrecv instance,
+    // and the fifth `ir rx` in a row crashed with "no free timer".
+    i->irrecv.disableIRIn();
+    if (r.length() > 0) serialDevice->println(r);
+    delete i;
+    return r.length() > 0;
+}
 
-    serialDevice->println(r);
+uint32_t irGuideCallback(cmd *c) {
+    static const char *labels[] = {
+        "POWER", "MENU", "UP", "DOWN", "LEFT", "RIGHT", "OK",
+        "BACK",  "VOL+", "VOL-", "MUTE", "EXTRA_III", "EXTRA_SCREEN",
+    };
+    IrRead *i = new IrRead(true);
+    for (const char *label : labels) {
+        displayTextLine(String("Press: ") + label);
+        serialDevice->println(String("IRGUIDE waiting ") + label);
+        String code = i->read_one(25);
+        if (code.length() == 0) {
+            serialDevice->println(String("IRGUIDE ") + label + " TIMEOUT");
+        } else {
+            serialDevice->println(String("IRGUIDE ") + label + " " + code);
+        }
+        delay(400);
+    }
+    delete i;
+    displayTextLine("Guide done");
+    return true;
+}
+
+uint32_t irLearnCallback(cmd *c) {
+    Command cmd(c);
+    int seconds = cmd.getArgument("seconds").getValue().toInt();
+    if (seconds <= 0 || seconds > 600) seconds = 60;
+
+    IrRead *i = new IrRead(true); // headless; constructor enables the receiver
+    serialDevice->println("Listening for IR for " + String(seconds) + "s...");
+    i->listen(seconds);
     delete i;
     return true;
 }
@@ -194,6 +230,15 @@ void createIrRxCommand(Command *irCmd) {
     cmd.addFlagArg("raw");
 }
 
+void createIrLearnCommand(Command *irCmd) {
+    Command cmd = irCmd->addCommand("learn", irLearnCallback);
+    cmd.addPositionalArgument("seconds", "60");
+}
+
+void createIrGuideCommand(Command *irCmd) {
+    irCmd->addCommand("guide", irGuideCallback);
+}
+
 void createIrTxCommand(Command *irCmd) {
     Command cmd = irCmd->addCommand("tx", irTxCallback);
     cmd.addPositionalArgument("protocol");
@@ -221,6 +266,8 @@ void createIrCommands(SimpleCLI *cli) {
     Command cmd = cli->addCompositeCmd("ir", irCallback);
 
     createIrRxCommand(&cmd);
+    createIrLearnCommand(&cmd);
+    createIrGuideCommand(&cmd);
     createIrTxCommand(&cmd);
     createIrTxRawCommand(&cmd);
     createIrTxFileCommand(&cmd);

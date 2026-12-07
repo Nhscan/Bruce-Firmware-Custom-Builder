@@ -399,20 +399,19 @@ static const IrRemoteButton ir_vivitek_projector_buttons[] = {
 };
 
 static const IrRemoteButton ir_rca_projector_buttons[] = {
-    {IRSLOT_POWER, "NECext", 0x86050000, 0x0FF00000},
-    {IRSLOT_UP, "NECext", 0x86050000, 0x42BD0000},
-    {IRSLOT_DOWN, "NECext", 0x86050000, 0x43BC0000},
-    {IRSLOT_LEFT, "NECext", 0x86050000, 0x16E90000},
-    {IRSLOT_RIGHT, "NECext", 0x86050000, 0x15EA0000},
-    {IRSLOT_OK, "NECext", 0x86050000, 0x18E70000},
-    {IRSLOT_BACK, "NECext", 0x86050000, 0x10EF0000},
-    {IRSLOT_MENU, "NECext", 0x86050000, 0x14EB0000},
-    {IRSLOT_INPUT, "NECext", 0x86050000, 0x1DE20000},
-    {IRSLOT_VOL_UP, "NECext", 0x86050000, 0x0CF30000},
-    {IRSLOT_VOL_DN, "NECext", 0x86050000, 0x0DF20000},
-    {IRSLOT_MUTE, "NECext", 0x86050000, 0x0EF10000},
-    {IRSLOT_CH_NEXT, "NECext", 0x86050000, 0x0AF50000},
-    {IRSLOT_CH_PREV, "NECext", 0x86050000, 0x0BF40000},
+    {IRSLOT_POWER, "NECext", 0x08160000, 0x87780000},
+    {IRSLOT_INPUT, "NECext", 0x08160000, 0xDC230000}, // Src
+    {IRSLOT_MENU, "NECext", 0x08160000, 0x8A750000},
+    {IRSLOT_BACK, "NECext", 0x08160000, 0xB54A0000},
+    {IRSLOT_UP, "NECext", 0x08160000, 0x847B0000},
+    {IRSLOT_DOWN, "NECext", 0x08160000, 0x8D720000},
+    {IRSLOT_LEFT, "NECext", 0x08160000, 0xBB440000},
+    {IRSLOT_RIGHT, "NECext", 0x08160000, 0x8E710000},
+    {IRSLOT_OK, "NECext", 0x08160000, 0xB24D0000},
+    {IRSLOT_VOL_UP, "NECext", 0x08160000, 0x86790000},
+    {IRSLOT_VOL_DN, "NECext", 0x08160000, 0xB44B0000},
+    {IRSLOT_MUTE, "NECext", 0x08160000, 0x8B740000},
+    // Aspect/screen key is 0x0816 * 8976; the III key is 0x0816 * C837.
 };
 
 static const IrRemoteButton ir_generic_projector_buttons[] = {
@@ -455,7 +454,7 @@ static const IrRemoteDef ir_remotes[] = {
     {"Samsung Projector", "Projector", ir_samsung_projector_buttons, 8},
     {"Nebula Projector", "Projector", ir_nebula_projector_buttons, 9},
     {"Vivitek Projector", "Projector", ir_vivitek_projector_buttons, 12},
-    {"RCA Projector", "Projector", ir_rca_projector_buttons, 14},
+    {"RCA RPJ181", "Projector", ir_rca_projector_buttons, 12},
     {"Generic Projector", "Projector", ir_generic_projector_buttons, 11},
 };
 static const uint8_t ir_remotes_count = sizeof(ir_remotes) / sizeof(ir_remotes[0]);

@@ -77,8 +77,6 @@ static String getParsedProtocolName(const decode_results &r) {
 }
 
 void IrRead::setup() {
-    irrecv.enableIRIn();
-
 #ifdef USE_BOOST
     hal_pmic_enable_otg();
 #endif
@@ -89,7 +87,11 @@ void IrRead::setup() {
     }
     if (count == 0) gsetIrRxPin(true);
 
+    // Configure the pin BEFORE enabling the receiver. setup_ir_pin() calls
+    // gpio_reset_pin(), and doing that after enableIRIn() detached the GPIO
+    // interrupt, so every IR receive timed out.
     setup_ir_pin(bruceConfigPins.irRx, INPUT);
+    irrecv.enableIRIn();
     if (headless) return;
     returnToMenu = true;
     std::vector<Option> quickRemoteOptions = {
@@ -300,6 +302,53 @@ void IrRead::emulate_signal() {
     tft.setTextSize(FP);
     padprintln("Signal emulated!");
     display_btn_options();
+}
+
+// Continuous listener used by `ir learn`: one IRrecv session for the whole
+// window, printing every decoded button. Recreating IRrecv per press leaked
+// timers and rebooted the device after a few captures.
+// Wait for one usable signal and return its code (used by `ir guide`).
+String IrRead::read_one(int seconds) {
+    uint32_t end = millis() + (uint32_t)seconds * 1000UL;
+    while ((int32_t)(millis() - end) < 0) {
+        if (irrecv.decode(&results)) {
+            irrecv.resume();
+            if (results.bits == 0 || results.decode_type == decode_type_t::UNKNOWN) continue;
+            String proto = getParsedProtocolName(results);
+            if (proto.length() == 0) proto = typeToString(results.decode_type, results.repeat);
+            uint32_t cmd = (results.decode_type == decode_type_t::NEC)
+                               ? necCommandWithInverse(results.command)
+                               : results.command;
+            return proto + " " + uint32ToString(results.address) + " " + uint32ToString(cmd) +
+                   " bits=" + String(results.bits);
+        }
+        delay(10);
+    }
+    return "";
+}
+
+void IrRead::listen(int seconds) {
+    uint32_t end = millis() + (uint32_t)seconds * 1000UL;
+    uint16_t index = 0;
+    while ((int32_t)(millis() - end) < 0) {
+        if (irrecv.decode(&results)) {
+            index++;
+            String proto = getParsedProtocolName(results);
+            if (proto.length() == 0) proto = typeToString(results.decode_type, results.repeat);
+            uint32_t cmd = (results.decode_type == decode_type_t::NEC)
+                               ? necCommandWithInverse(results.command)
+                               : results.command;
+            serialDevice->println(
+                "IRLEARN " + String(index) + " " + proto + " " + uint32ToString(results.address) + " " +
+                uint32ToString(cmd) + " bits=" + String(results.bits) + " value=" +
+                uint64ToString(results.value)
+            );
+            irrecv.resume();
+        }
+        delay(10);
+    }
+    irrecv.disableIRIn();
+    serialDevice->println("IRLEARN done");
 }
 
 void IrRead::save_signal() {

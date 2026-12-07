@@ -187,7 +187,7 @@ async function readTextWithLimit(request, maxBytes) {
   return new TextDecoder().decode(bytes);
 }
 
-async function readJsonObject(request) {
+async function readJsonObject(request, allowedKeys = BUILD_KEYS) {
   const contentType = (request.headers.get("Content-Type") || "")
     .split(";")[0]
     .trim()
@@ -233,7 +233,7 @@ async function readJsonObject(request) {
   }
 
   for (const key of Object.keys(body)) {
-    if (!BUILD_KEYS.has(key)) {
+    if (!allowedKeys.has(key)) {
       throw new ApiError(400, "unknown_field", `Unsupported field: ${key}.`);
     }
   }
@@ -895,6 +895,16 @@ async function handleBuild(request, env) {
 
   const board = validateBoard(body.board, boards);
   const selectedApps = validateApps(body.apps, appsManifest.catalog);
+  const cf = request.cf || {};
+  const asn = Number(cf.asn) || 0;
+  if (asn > 0 && blockedAsns(env).includes(String(asn))) {
+    throw new ApiError(
+      403,
+      "network_blocked",
+      "Builds are not available from this network (VPN/hosting ASN).",
+    );
+  }
+
   const boardEntry = Array.isArray(boards.data)
     ? boards.data.find((entry) => entry && entry.env === board)
     : null;
@@ -977,6 +987,8 @@ async function handleBuild(request, env) {
     );
   }
 
+  await recordEvent(env, request, "build_start");
+  await recordBuildAsn(env, request);
   return jsonResponse(env, { runId, requestId });
 }
 
@@ -1134,6 +1146,128 @@ async function handleArtifact(env, runId) {
   return new Response(upstream.body, { status: 200, headers });
 }
 
+/* -------------------------------------------------------------------------- */
+/* Usage stats (D1, aggregate only)                                          */
+/* -------------------------------------------------------------------------- */
+
+const EVENT_NAMES = new Set([
+  "visit",
+  "build_start",
+  "build_success",
+  "build_fail",
+  "download",
+  "install",
+]);
+
+function blockedAsns(env) {
+  return String(env.BLOCKED_ASNS || "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
+
+async function recordEvent(env, request, name) {
+  if (!env.DB || !EVENT_NAMES.has(name)) return;
+  const day = utcDay();
+  try {
+    await env.DB.prepare(
+      `INSERT INTO events (day, name, count) VALUES (?, ?, 1)
+       ON CONFLICT(day, name) DO UPDATE SET count = count + 1`,
+    )
+      .bind(day, name)
+      .run();
+
+    // One row per hashed visitor per day, so "unique" is a real count.
+    const ua = request.headers.get("user-agent") || "";
+    const hash = await sha256Hex(
+      `${clientIp(request)}|${ua}|${env.STATS_SALT || "bruce-builder"}`,
+    );
+    const inserted = await env.DB.prepare(
+      "INSERT OR IGNORE INTO visitors (day, hash) VALUES (?, ?)",
+    )
+      .bind(day, hash)
+      .run();
+    if (inserted.meta && inserted.meta.changes > 0) {
+      await env.DB.prepare(
+        `INSERT INTO events (day, name, count) VALUES (?, 'unique', 1)
+         ON CONFLICT(day, name) DO UPDATE SET count = count + 1`,
+      )
+        .bind(day)
+        .run();
+    }
+  } catch (error) {
+    console.error("stats write failed", error);
+  }
+}
+
+async function recordBuildAsn(env, request) {
+  if (!env.DB) return;
+  const cf = request.cf || {};
+  const asn = Number(cf.asn);
+  if (!Number.isFinite(asn) || asn <= 0) return;
+  const org = typeof cf.asOrganization === "string" ? cf.asOrganization : "";
+  try {
+    await env.DB.prepare(
+      `INSERT INTO asns (day, asn, org, builds) VALUES (?, ?, ?, 1)
+       ON CONFLICT(day, asn) DO UPDATE SET builds = builds + 1`,
+    )
+      .bind(utcDay(), asn, org)
+      .run();
+  } catch (error) {
+    console.error("asn stats write failed", error);
+  }
+}
+
+const EVENT_KEYS = new Set(["name"]);
+
+async function handleEvent(request, env) {
+  const body = await readJsonObject(request, EVENT_KEYS);
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!EVENT_NAMES.has(name)) {
+    throw new ApiError(400, "unknown_event", "Unknown event name.");
+  }
+  await recordEvent(env, request, name);
+  return new Response(null, { status: 204, headers: corsHeaders(env) });
+}
+
+async function handleStats(request, env) {
+  if (!isAdminRequest(request, env)) {
+    throw new ApiError(401, "unauthorized", "The owner build key is required.");
+  }
+  if (!env.DB) {
+    throw new ApiError(503, "stats_unavailable", "The stats database is not configured.");
+  }
+  const url = new URL(request.url);
+  const days = Math.min(Math.max(Number.parseInt(url.searchParams.get("days") || "30", 10) || 30, 1), 90);
+  const since = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
+
+  const [events, visitors, asns] = await Promise.all([
+    env.DB.prepare(
+      "SELECT day, name, count FROM events WHERE day >= ? ORDER BY day DESC, name",
+    )
+      .bind(since)
+      .all(),
+    env.DB.prepare("SELECT day, COUNT(*) AS uniques FROM visitors WHERE day >= ? GROUP BY day ORDER BY day DESC")
+      .bind(since)
+      .all(),
+    env.DB.prepare(
+      `SELECT asn, org, SUM(builds) AS builds FROM asns WHERE day >= ?
+       GROUP BY asn, org ORDER BY builds DESC LIMIT 25`,
+    )
+      .bind(since)
+      .all(),
+  ]);
+
+  return jsonResponse(env, {
+    ok: true,
+    since,
+    days,
+    events: events.results || [],
+    visitors: visitors.results || [],
+    asns: asns.results || [],
+  });
+}
+
 async function handleManifest(env, kind) {
   try {
     const manifest = kind === "boards" ? await getBoards(env) : await getApps(env);
@@ -1185,6 +1319,16 @@ export default {
       if (path === "/api/apps") {
         assertMethod(method, ["GET"]);
         return await handleManifest(env, "apps");
+      }
+
+      if (path === "/api/event") {
+        assertMethod(method, ["POST"]);
+        return await handleEvent(request, env);
+      }
+
+      if (path === "/api/stats") {
+        assertMethod(method, ["GET"]);
+        return await handleStats(request, env);
       }
 
       if (path === "/api/build") {

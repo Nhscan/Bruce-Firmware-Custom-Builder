@@ -51,6 +51,15 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
   the Full image restored Smart Home and the other menus.
 - `tools/screen_capture` now honours the documented `sleep` step (it previously
   only read `settle`, so captures came out empty).
+- IR receive fixed on the T-Embed: the RX pin is configured before
+  `enableIRIn()` (the old order detached the interrupt), the `ir rx` timer leak
+  is gone, and `ir learn <seconds>` / `ir guide` were added for capturing codes.
+- **RCA RPJ181** remote added with the real NECext codes (address `08 16`):
+  power, source, menu, back, arrows, OK, volume, mute. The old RCA entry was a
+  copy of the Insignia TV codes and never worked.
+- Builder usage stats: D1 counters (`/api/event`), owner report
+  (`/api/stats`, `/stats.html`), ASN logging and an optional `BLOCKED_ASNS`
+  list. No raw IPs or cookies.
 - Builder: **Connect board** reads the chip and flash size over Web Serial,
   greys out incompatible boards and blocks chip/flash mismatches.
 - Builder: calibrated size model blocks selections larger than the board's app

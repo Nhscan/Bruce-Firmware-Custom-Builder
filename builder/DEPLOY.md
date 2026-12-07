@@ -115,6 +115,28 @@ The POST returns `{"runId": ...}`. Poll `/api/build/<runId>` until `conclusion`
 is `success`, then download `/api/artifact/<runId>` (a ZIP with the merged
 factory image) or use the website.
 
+## Usage stats (optional, already wired)
+
+A small D1 database stores aggregate counters only:
+
+```powershell
+cd builder\worker
+npx wrangler d1 create bruce-builder-stats
+# put the returned id in wrangler.toml under [[d1_databases]]
+npx wrangler d1 execute bruce-builder-stats --remote --file=schema.sql
+npx wrangler deploy
+```
+
+- `POST /api/event` accepts `visit`, `build_start`, `build_success`, `build_fail`,
+  `download`, `install`.
+- `GET /api/stats?days=30` (needs **X-Builder-Key**) returns daily counts,
+  unique visitors and the top build networks.
+- Owner page: **/stats.html** on the site, paste the owner key.
+- No raw IPs or cookies: uniques use a salted daily hash, ASNs are aggregate.
+- `BLOCKED_ASNS` (comma list in `wrangler.toml`) refuses builds from chosen
+  networks. Cloudflare has no true “VPN” flag, so this is approximate - use it
+  for known ranges, and Cloudflare WAF/Bot Fight Mode for the rest.
+
 ## 7. Fit checks
 
 - The browser can read the chip and flash size (**Connect board**) with
