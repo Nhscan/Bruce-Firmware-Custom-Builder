@@ -26,7 +26,8 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
   the Main Menu, RF and IR menus honour them.
 - `builder/apps.json` catalog with Core / Stock / Bruce fork groups, Base and
   Full presets, dependencies and locked Config.
-- `builder/gen_boards.py` generates a 55-board manifest for the UI.
+- `builder/gen_boards.py` generates the board manifest for the UI (79 boards
+  once `extends` chains are resolved).
 - `builder/validate_build.py` validates board/app/dependency selections and
   emits PlatformIO `-D` flags.
 - `.github/workflows/custom-builder.yml` builds the selected image on a Linux
@@ -42,8 +43,8 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 ### Notes
 - Local base build (Config/WiFi/BLE/Files/JS/Clock only) is about 4.37 MB vs
   4.83 MB full on the T-Embed; more flags can be added per app.
-- Deployment is not live yet; see `builder/README.md` for Cloudflare/GitHub
-  setup.
+- **Live:** https://bruce-firmware-builder.nhscan.workers.dev (API at
+  `bruce-custom-builder.nhscan.workers.dev`). See `builder/DEPLOY.md`.
 - No credentials are stored in the repo; the Worker keeps the GitHub token as
   a secret and the device config stays on the SD card.
 - Verified on hardware: a Base image booted with only the six selected apps, and
