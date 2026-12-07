@@ -1,31 +1,39 @@
 ![Bruce Main Menu](./media/pictures/bruce_banner.jpg)
 
-# :shark: Bruce
+# Bruce Firmware - Custom Builder fork
 
-Bruce is a versatile ESP32 firmware packed with offensive-security tools, built to make Red Team operations fast and portable.
+Fork of **[BruceDevices/firmware](https://github.com/BruceDevices/firmware)**
+with extra native apps and a browser-based custom firmware builder:
+https://bruce-firmware-builder.nhscan.workers.dev
 
-It also supports [M5Stack](https://shop.m5stack.com), [LILYGO](https://lilygo.cc) , [RockBase IoT](https://www.rockbaseiot.com) and [Elecrow](https://www.elecrow.com) products, and works great with the Cardputer, Sticks, M5Cores, T-Decks and T-Embeds.
+## Custom firmware builder
 
-## :zap: Get Our Official DevKit!
+**[Open the builder](https://bruce-firmware-builder.nhscan.workers.dev)** - pick
+a board, choose only the apps you want, and flash the result over USB from
+Chrome or Edge. Native apps are compiled into the image, so the site builds it
+in GitHub Actions and serves the merged factory image.
 
-# RF REAPER
+- **Presets** - Base (Config, WiFi, BLE, Files, JS interpreter, Clock), Full, or
+  any custom mix. Stock apps are optional too (FM, LoRa, GPS, Wire Tools...).
+- **79 boards**, generated from the PlatformIO envs in
+  [`builder/boards.json`](builder/boards.json).
+- **Connect board** - reads the chip and flash size over Web Serial, greys out
+  incompatible boards, and blocks a chip or flash-size mismatch.
+- **Fit check** - a calibrated size model shows the estimated image against the
+  board's app partition; oversize selections are blocked before dispatch.
+- **Output** - the merged factory image: download `Bruce-<board>.bin` (flash at
+  `0x0`) or press **Install via USB**.
+- Catalog [`builder/apps.json`](builder/apps.json), workflow
+  [`.github/workflows/custom-builder.yml`](.github/workflows/custom-builder.yml),
+  deployment [`builder/README.md`](builder/README.md) and
+  [`builder/DEPLOY.md`](builder/DEPLOY.md).
 
-**RF REAPER** is our custom PCB devkit, purpose-built for Bruce!
+## Apps in this fork
 
-Every major feature works natively, right out of the box. Sub-GHz, NFC/RFID, IR, 2.4GHz(NRF), GPS-ready, and a microSD, all driven by a beefy ESP32-S3 (16MB Flash / 8MB PSRAM). Tons of GPIOs via the AW9523 expander plus Flipper Zero & iButton header compatibility mean you can hack, mod, and build on it endlessly. Want a specific function? Ask us with an issue, we'll check it.
-
-👉 **[Buy the RF REAPER and official boards](https://shop.bruce.computer)**
-
-**Check our fully open-source hardware too:** https://bruce.computer/boards
-
-More custom devkit boards coming soon! Stay across our communities!
-
-## :satellite: Custom Sub-GHz additions (this fork)
-
-This fork is **stock Bruce nightly + a native RF Tools suite**, built and
-tested on the LilyGO T-Embed CC1101 and usable on other CC1101 boards.
-Everything below is native C++ — no BruceJS app, no script, no separate
-package.
+Stock Bruce nightly plus native apps: **RF Tools**, **IR Remotes**,
+**Smart Home** and the **TV-B-Gone** update. Everything is native C++ — no
+BruceJS app, no script, no separate package. Built and tested on the LilyGO
+T-Embed CC1101 and usable on other CC1101 boards.
 
 > **Base:** upstream `dev` nightly (currently `872679ce`).
 > See [`CHANGELOG.md`](CHANGELOG.md) for every fork change and
@@ -130,26 +138,6 @@ firmware's TFT draw log into PNGs. The rest are in
 | ![Smart Home](docs/screenshots/smart-home.gif) | ![IR Remotes](docs/screenshots/ir-remotes.gif) |
 | **Smart Home** | **IR Remotes** |
 
-### Custom firmware builder (in progress)
-
-This repo now contains the foundation for a web builder where users pick a board
-and only the apps they want. Native apps are compiled in, so the builder
-compiles a custom image in GitHub Actions and flashes it over Web Serial.
-
-- **Presets:** Base (Config, WiFi, BLE, Files, JS interpreter, Clock), Full, or
-  any custom mix.
-- **Stock apps are optional** — e.g. leave out FM, LoRa, GPS or Wire Tools.
-- **Fork apps** — RF Tools, IR Remotes, Smart Home — can be added on top.
-- Feature flags live in `include/app_flags.h`; the catalog is
-  [`builder/apps.json`](builder/apps.json), the 55-board manifest is
-  [`builder/boards.json`](builder/boards.json), and the build workflow is
-  [`.github/workflows/custom-builder.yml`](.github/workflows/custom-builder.yml).
-- Cloudflare Pages/Worker + GitHub Actions are free for this public repo.
-  Deployment and abuse-control details are in [`builder/README.md`](builder/README.md).
-
-**Live:** https://bruce-firmware-builder.nhscan.workers.dev — pick a board, choose
-Base/Full/custom apps, build in Actions, then install over USB from Chrome or Edge.
-
 ### Build and flash this fork
 
 ```powershell
@@ -174,6 +162,28 @@ powershell -ExecutionPolicy Bypass -File tests\rft_codec\run.ps1
 ```
 
 See [`CHANGELOG.md`](CHANGELOG.md) for what changed in each build.
+
+---
+
+# :shark: Bruce (upstream)
+
+Bruce is a versatile ESP32 firmware packed with offensive-security tools, built to make Red Team operations fast and portable.
+
+It also supports [M5Stack](https://shop.m5stack.com), [LILYGO](https://lilygo.cc) , [RockBase IoT](https://www.rockbaseiot.com) and [Elecrow](https://www.elecrow.com) products, and works great with the Cardputer, Sticks, M5Cores, T-Decks and T-Embeds.
+
+## :zap: Get Our Official DevKit!
+
+# RF REAPER
+
+**RF REAPER** is our custom PCB devkit, purpose-built for Bruce!
+
+Every major feature works natively, right out of the box. Sub-GHz, NFC/RFID, IR, 2.4GHz(NRF), GPS-ready, and a microSD, all driven by a beefy ESP32-S3 (16MB Flash / 8MB PSRAM). Tons of GPIOs via the AW9523 expander plus Flipper Zero & iButton header compatibility mean you can hack, mod, and build on it endlessly. Want a specific function? Ask us with an issue, we'll check it.
+
+👉 **[Buy the RF REAPER and official boards](https://shop.bruce.computer)**
+
+**Check our fully open-source hardware too:** https://bruce.computer/boards
+
+More custom devkit boards coming soon! Stay across our communities!
 
 ## :building_construction: How to install
 
