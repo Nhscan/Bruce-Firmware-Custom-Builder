@@ -60,6 +60,9 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 - Builder usage stats: D1 counters (`/api/event`), owner report
   (`/api/stats`, `/stats.html`), ASN logging and an optional `BLOCKED_ASNS`
   list. No raw IPs or cookies.
+- GitHub Actions storage: removed the ~1.4 GB PlatformIO cache from the
+  build workflow, cut artifact retention to 1 day, and disabled the inherited
+  per-board build workflows that had accumulated 8.35 GB of caches.
 - Builder: **Connect board** reads the chip and flash size over Web Serial,
   greys out incompatible boards and blocks chip/flash mismatches.
 - Builder: calibrated size model blocks selections larger than the board's app

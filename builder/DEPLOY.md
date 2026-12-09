@@ -161,6 +161,19 @@ npx wrangler deploy
 - Artifacts are downloadable by run id for 3 days; the Worker proxies them so
   the GitHub token never reaches the browser.
 
+## Actions storage
+
+Public-repo Actions **minutes** are free, but **artifacts and caches** count
+against the account's included storage (500 MB on Free, 1 GB on Pro).
+
+- The builder intentionally does **not** cache `~/.platformio`; one such cache
+  is ~1.4 GB. Builds are cold (~10-15 min) but cost no minutes.
+- Artifacts are kept for **1 day** and are a few MB each.
+- The inherited upstream workflows (Build and Push Releases, OR check-PR,
+  Manual Build, PR Check) cached a full toolchain per board - 8 GB across 80
+  entries in this fork. They are disabled on the fork; re-enable only if you
+  accept the storage cost.
+
 ## Troubleshooting
 
 | Symptom | Cause |

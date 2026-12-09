@@ -73,14 +73,6 @@ jobs:
           APPS: ${{ inputs.apps }}
         run: python builder/validate_build.py
 
-      - name: Cache PlatformIO packages
-        uses: actions/cache@v6
-        with:
-          path: ~/.platformio
-          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini', 'boards/**/*.ini', '.gitmodules') }}
-          restore-keys: |
-            pio-${{ runner.os }}-
-
       - name: Build firmware
         env:
           BOARD: ${{ inputs.board }}
@@ -126,5 +118,5 @@ jobs:
         with:
           name: firmware-${{ steps.meta.outputs.request_id || 'build' }}
           path: out/
-          retention-days: 3
+          retention-days: 1
           if-no-files-found: error
