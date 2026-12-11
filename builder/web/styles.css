@@ -1143,3 +1143,25 @@ esp-web-install-button {
 .oversize input {
   width: auto;
 }
+
+/* Result/flash block now lives inside the status card, right under the steps. */
+.result-inline {
+  grid-column: auto;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.result-inline .install-block {
+  margin-top: 12px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.result-inline esp-web-install-button {
+  margin-top: 10px;
+}
+
+.result-inline .result-head h2 {
+  margin-top: 2px;
+}

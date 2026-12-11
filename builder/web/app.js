@@ -1867,7 +1867,19 @@ function showResult(artifact) {
     log("Web Serial install is not available here; use the .bin download.", "warn");
   }
 
-  els.result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  // The flash block now sits inside the status card, so bring it into view and
+  // put focus on the install control as soon as the firmware is ready.
+  els.result.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (!els.installButton.hidden) {
+    els.installButton.setAttribute("tabindex", "0");
+    setTimeout(() => {
+      try {
+        els.installButton.focus({ preventScroll: true });
+      } catch {
+        /* focus is best-effort */
+      }
+    }, 250);
+  }
 }
 
 function cleanupUrls() {

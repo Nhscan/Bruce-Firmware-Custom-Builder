@@ -126,22 +126,14 @@
         <p id="status-error" class="error" role="alert" hidden></p>
         <a id="run-link" class="run-link" href="#" target="_blank" rel="noopener noreferrer" hidden>View the GitHub Actions run &#8599;</a>
 
-        <div class="log-block">
-          <div class="log-head">
-            <span>Activity log</span>
-            <button id="clear-log" class="link-btn" type="button">Clear</button>
-          </div>
-          <pre id="log" class="log" tabindex="0" aria-label="Build activity log"></pre>
-        </div>
-      </section>
-
-      <section id="result" class="card result" aria-labelledby="result-title" hidden>
+        <div id="result" class="result result-inline" aria-labelledby="result-title" hidden>
         <div class="result-head">
           <div>
             <p class="eyebrow">Build artifact</p>
-            <h2 id="result-title">Firmware ready</h2>
+            <h2 id="result-title">Firmware ready &mdash; flash it now</h2>
             <p class="hint">
-              Merged factory image &mdash; flash at 0x0 with esptool, or use Install via USB.
+              Click the install button, pick the board's USB port, and it flashes the merged
+              factory image. You can also download the .bin for esptool at <code>0x0</code>.
             </p>
             <p class="file-meta">
               <span id="file-name">firmware.bin</span>
@@ -153,12 +145,23 @@
         </div>
 
         <div class="install-block">
-          <h3>Install via USB</h3>
-          <p class="muted">Flash the merged factory image directly from your browser. You will be asked to pick the board's USB serial port.</p>
+          <h3>Flash over USB</h3>
+          <p class="muted">Plug the board in, click Install, and choose its USB serial port. It connects and flashes the firmware in one go.</p>
           <esp-web-install-button id="install-button" hidden></esp-web-install-button>
           <p id="install-note" class="note" hidden></p>
         </div>
+      </div>
+
+
+        <div class="log-block">
+          <div class="log-head">
+            <span>Activity log</span>
+            <button id="clear-log" class="link-btn" type="button">Clear</button>
+          </div>
+          <pre id="log" class="log" tabindex="0" aria-label="Build activity log"></pre>
+        </div>
       </section>
+
     </main>
 
     <footer class="site-footer">
