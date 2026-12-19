@@ -7,7 +7,7 @@ scanner clears the OTA selection on startup so the next reset returns to Bruce.
 
 - **Source:** https://github.com/Nhscan/NoModem (fork of
   [jonathanmuller/NoModem](https://github.com/jonathanmuller/NoModem)),
-  commit `5b529da` (includes the on-screen T-Embed UI)
+  commit `70d08c5` (includes the on-screen T-Embed UI)
 - **License:** AGPL-3.0-or-later (same as Bruce)
 - **Local changes in the fork:**
   - `apps/cell_scan/main/app_main.c`: clears the `otadata` partition on startup
@@ -15,16 +15,24 @@ scanner clears the OTA selection on startup so the next reset returns to Bruce.
     serves a request queue instead of the serial shell
   - `apps/cell_scan/main/ui.c`, `ui_gfx.c`, `ui_font.h`, `ui.h`: on-screen UI for
     the T-Embed CC1101 (ST7789 via esp_lcd, 320x170, encoder GPIO 4/5, press
-    GPIO 0, side key GPIO 6): cell list, scan progress, live signal meter and
-    radio self-test. Static screens; scan progress and meter values are painted
-    in place (no full-frame animation, which caused the panel to flash)
+    GPIO 0, side key GPIO 6): cell list, scan progress, per-cell details
+    (width, ports, PLMN/TAC/cell ID, barred, sync, crystal), custom 0.1 MHz
+    range editor, lock-frequency editor with live meter / diagnose point,
+    crystal calibration view (clear stored value), radio self-test, radio info
+    (heap, reset, firmware, crystal) and print last scan. Static screens; scan
+    progress and meter values are painted in place (no full-frame animation,
+    which caused the panel to flash)
+  - `apps/cell_scan/main/app_main.c`: the serial table + JSON (`scan_print`) is
+    still printed on USB after every scan/diag; radio/PSS buffers are allocated
+    before the UI task starts (the LCD driver's allocations otherwise starved
+    `scan_init()` on internal RAM)
   - `.github/workflows/release.yml`: quoted a step name so the YAML is valid
   - `apps/cell_scan/main/CMakeLists.txt`: requires `esp_partition`,
     `app_update`, `esp_lcd`, `esp_driver_spi`, `esp_driver_gpio`
 - **How it was built:** GitHub Actions `release cell_scan` workflow
   (`espressif/idf:v6.1.1` container):
   `idf.py -B build set-target esp32s3 && idf.py -B build build`
-- **SHA-256:** `a2a0970fd274a8e619b4a9e7007eb7a50917a9caf2e8cf00f8d3df70814537b6`
+- **SHA-256:** `fbdfc09c72ce07794fef9476452b7b40cdaa94984875e1f5cdff84ad0a11da57`
 
 ## Updating
 
@@ -37,9 +45,13 @@ scanner clears the OTA selection on startup so the next reset returns to Bruce.
 The scanner is receive-only: there is no transmit code in this build. It is
 driven from the T-Embed screen and encoder:
 
-- turn: scroll cells / move in the menu
-- press knob: open the menu, select (Band 1, Band 3, Band 7, All FDD Bands,
-  Signal Meter, Radio Self-Test, Exit to Bruce)
-- side key: stop a scan, rescan the last band, or go back
+- turn: scroll cells / move in the menu / change the selected digit
+- press knob: open the menu, select, advance the digit cursor
+- side key: stop a scan, repeat the last scan, or go back
+
+Menu: Cell Details, Scan Band 1/3/7, Scan All FDD Bands, Scan Custom Range,
+Signal Meter (selected cell), Lock Frequency, Crystal Calibration, Radio
+Self-Test, Diagnose Point (verbose USB log), Radio Info, Print Last Scan,
+Exit to Bruce. Transmit/connect code is not included in this build.
 
 Reset/power-cycle returns to Bruce. Debug logs still go to USB serial (115200).

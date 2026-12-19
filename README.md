@@ -15,7 +15,7 @@ in GitHub Actions and serves the merged factory image.
 
 - **Presets** - Base (Config, WiFi, BLE, Files, JS interpreter, Clock), Full, or
   any custom mix. Stock apps are optional too (FM, LoRa, GPS, Wire Tools...).
-- **79 boards**, generated from the PlatformIO envs in
+- **80 boards**, generated from the PlatformIO envs in
   [`builder/boards.json`](builder/boards.json).
 - **Connect board** - reads the chip and flash size over Web Serial, greys out
   incompatible boards, and blocks a chip or flash-size mismatch.

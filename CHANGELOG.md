@@ -86,11 +86,14 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
   scanner. The scanner is receive-only (no LTE transmit code), clears `otadata`
   on startup, and reset/power-cycle returns to Bruce.
 - On-screen UI for the T-Embed scanner (ST7789 via `esp_lcd`, 320x170; encoder
-  GPIO 4/5 + press GPIO 0, side key GPIO 6): cell list with SNR bars, live scan
-  progress, live signal meter, radio self-test, and a menu (Bands 1/3/7, All FDD
-  Bands, Signal Meter, Radio Self-Test, Exit to Bruce). Static screens; values
-  repaint in place (an animated radar sweep was removed because it made the
-  panel flash).
+  GPIO 4/5 + press GPIO 0, side key GPIO 6) covering the full receive-only
+  scanner feature set: cell list with SNR bars, scan progress, cell details
+  (width, ports, PLMN/TAC/cell ID, barred, sync, crystal), custom 0.1 MHz range
+  scan, lock-frequency editor with live meter and diagnose point, crystal
+  calibration view (clear stored value), radio self-test, radio info and print
+  last scan. The serial table/JSON is still printed on USB after every scan.
+  Static screens; values repaint in place (an animated radar sweep was removed
+  because it made the panel flash).
 - Scanner fork: https://github.com/Nhscan/NoModem (AGPL-3.0; same license as
   Bruce). Source commit for the shipped image is recorded in
   `builder/scanner/README.md`; SHA-256 is in `builder/scanner/SHA256SUMS`.
@@ -98,7 +101,8 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 ### Verified
 - Hardware: menu switch boots the scanner, `selftest` passes (30 cells,
   0 wrong, 0/10 phantoms), reset returns to Bruce, and the on-screen UI boots
-  without a crash (`a2a0970f...`, 375,616 bytes).
+  with the radio ready (`fbdfc09c...`, 383,984 bytes, 39 KB heap free after
+  radio/PSS init).
 
 ---
 
