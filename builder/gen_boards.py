@@ -17,6 +17,11 @@ OUT_WEB = ROOT / "builder" / "web" / "boards.json"
 SKIP_PREFIXES = ("LAUNCHER_",)
 SKIP_ENVS = {"NewDeviceModel"}
 
+# Friendlier labels for special builder targets.
+LABEL_OVERRIDES = {
+    "lilygo-t-embed-cc1101-dual": "Lilygo T-Embed CC1101 + LTE Scanner (dual boot)",
+}
+
 
 def parse_sections(path: Path):
     """Return {section_name: {key: value}} for one ini file."""
@@ -198,7 +203,7 @@ def main():
         flash_size = resolve_setting(name, "board_upload.flash_size", sections)
         entry = {
             "env": env,
-            "label": pretty(env),
+            "label": LABEL_OVERRIDES.get(env) or pretty(env),
             "board": board,
             "chipFamily": chip_family(board, env),
         }

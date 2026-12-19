@@ -376,6 +376,14 @@
     "flashRequired": 16777216
   },
   {
+    "env": "lilygo-t-embed-cc1101-dual",
+    "label": "Lilygo T-Embed CC1101 + LTE Scanner (dual boot)",
+    "board": "esp32s3",
+    "chipFamily": "ESP32-S3",
+    "appPartition": 4849664,
+    "flashRequired": 16777216
+  },
+  {
     "env": "lilygo-t4",
     "label": "Lilygo T4",
     "board": "esp32",

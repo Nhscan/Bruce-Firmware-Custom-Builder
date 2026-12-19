@@ -100,6 +100,13 @@ jobs:
             exit 1
           fi
           cp "$bin" out/firmware.bin
+          # Dual-boot T-Embed target: append the receive-only LTE cell scanner
+          # (built from github.com/Nhscan/NoModem) at the ota_1 slot 0x4C0000.
+          if [ "$BOARD" = "lilygo-t-embed-cc1101-dual" ]; then
+            pio pkg exec -p tool-esptoolpy -- esptool --chip esp32s3 merge-bin \
+              --output out/firmware.combined.bin 0x0 out/firmware.bin 0x4C0000 builder/scanner/cell_scan.bin
+            mv out/firmware.combined.bin out/firmware.bin
+          fi
           printf '%s\n' "$size"
           python - <<'PY'
           import json, os

@@ -40,12 +40,12 @@ void lte_scanner_menu() {
 
     if (choice != 1) return;
 
-    displayInfo("Rebooting into the LTE scanner...", true);
     esp_err_t err = esp_ota_set_boot_partition(slot);
     if (err != ESP_OK) {
         displayError("Could not switch boot slot.", true);
         return;
     }
-    delay(300);
+    displayInfo("Rebooting into the LTE scanner...", false);
+    delay(700);
     esp_restart();
 }
