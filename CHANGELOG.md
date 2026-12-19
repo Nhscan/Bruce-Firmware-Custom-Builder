@@ -75,6 +75,33 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 
 ---
 
+## 2026-12-19 — Dual-boot T-Embed + LTE scanner target
+
+### Added
+- New builder target **Lilygo T-Embed CC1101 + LTE Scanner (dual boot)**
+  (`lilygo-t-embed-cc1101-dual`): partitions `ota_0` at `0x10000` for Bruce and
+  `ota_1` at `0x4C0000` for the scanner; the build merges `builder/scanner/cell_scan.bin`
+  into the factory image with pure Python so it works on the Linux runner.
+- Bruce menu **LTE Scanner**: sets `otadata` to slot 2 and reboots into the
+  scanner. The scanner is receive-only (no LTE transmit code), clears `otadata`
+  on startup, and reset/power-cycle returns to Bruce.
+- On-screen UI for the T-Embed scanner (ST7789 via `esp_lcd`, 320x170; encoder
+  GPIO 4/5 + press GPIO 0, side key GPIO 6): cell list with SNR bars, live scan
+  progress, live signal meter, radio self-test, and a menu (Bands 1/3/7, All FDD
+  Bands, Signal Meter, Radio Self-Test, Exit to Bruce). Static screens; values
+  repaint in place (an animated radar sweep was removed because it made the
+  panel flash).
+- Scanner fork: https://github.com/Nhscan/NoModem (AGPL-3.0; same license as
+  Bruce). Source commit for the shipped image is recorded in
+  `builder/scanner/README.md`; SHA-256 is in `builder/scanner/SHA256SUMS`.
+
+### Verified
+- Hardware: menu switch boots the scanner, `selftest` passes (30 cells,
+  0 wrong, 0/10 phantoms), reset returns to Bruce, and the on-screen UI boots
+  without a crash (`a2a0970f...`, 375,616 bytes).
+
+---
+
 ## 2026-12-05 — Smart Home (Home Assistant)
 
 ### Added
