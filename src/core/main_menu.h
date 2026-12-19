@@ -48,6 +48,9 @@
 #if BRUCE_APP_SMART_HOME
 #include "menu_items/SmartHomeMenu.h"
 #endif
+#if defined(DUAL_BOOT_LTE)
+#include "menu_items/LteScannerMenu.h"
+#endif
 #if BRUCE_APP_WIFI
 #include "menu_items/WifiMenu.h"
 #endif
@@ -90,6 +93,9 @@ public:
 #endif
 #if BRUCE_APP_SMART_HOME
     SmartHomeMenu smartHomeMenu;
+#endif
+#if defined(DUAL_BOOT_LTE)
+    LteScannerMenu lteScannerMenu;
 #endif
 #if BRUCE_APP_SCRIPTS
     ScriptsMenu scriptsMenu;

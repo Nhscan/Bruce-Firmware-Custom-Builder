@@ -29,6 +29,9 @@ MainMenu::MainMenu() {
 #if BRUCE_APP_SMART_HOME
         &smartHomeMenu,
 #endif
+#if defined(DUAL_BOOT_LTE)
+        &lteScannerMenu,
+#endif
 #if !defined(LITE_VERSION) && BRUCE_APP_ETHERNET
         &ethernetMenu,
 #endif

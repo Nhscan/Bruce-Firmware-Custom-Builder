@@ -1,0 +1,12 @@
+# 16 MB dual-boot layout for the T-Embed CC1101:
+#   ota_0 = Bruce (unchanged app offset 0x10000, same 4.85 MB slot)
+#   otadata sits after ota_0; ota_1 at 0x4C0000 holds the LTE cell scanner
+#   SPIFFS shrinks from 11.25 MB to 9.19 MB (slot 2 is 2 MB; scanner is ~320 KB)
+# Name,   Type, SubType, Offset,   Size, Flags
+nvs,      data, nvs,     0x9000,   0x6000,
+phy_init, data, phy,     0xF000,   0x1000,
+ota_0,    app,  ota_0,   0x10000,  0x4A0000,
+otadata,  data, ota,     0x4B0000, 0x2000,
+ota_1,    app,  ota_1,   0x4C0000, 0x200000,
+spiffs,   data, spiffs,  0x6C0000, 0x930000,
+coredump, data, coredump,0xFF0000, 0x10000,
