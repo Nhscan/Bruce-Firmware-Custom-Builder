@@ -7,18 +7,24 @@ scanner clears the OTA selection on startup so the next reset returns to Bruce.
 
 - **Source:** https://github.com/Nhscan/NoModem (fork of
   [jonathanmuller/NoModem](https://github.com/jonathanmuller/NoModem)),
-  commit `f99d008`
+  commit `5b529da` (includes the on-screen T-Embed UI)
 - **License:** AGPL-3.0-or-later (same as Bruce)
 - **Local changes in the fork:**
   - `apps/cell_scan/main/app_main.c`: clears the `otadata` partition on startup
-    (returns to Bruce on reset; no-op on a plain standalone build)
+    (returns to Bruce on reset; no-op on a plain standalone build); scan task
+    serves a request queue instead of the serial shell
+  - `apps/cell_scan/main/ui.c`, `ui_gfx.c`, `ui_font.h`, `ui.h`: on-screen UI for
+    the T-Embed CC1101 (ST7789 via esp_lcd, 320x170, encoder GPIO 4/5, press
+    GPIO 0, side key GPIO 6): cell list, scan progress, live signal meter and
+    radio self-test. Static screens; scan progress and meter values are painted
+    in place (no full-frame animation, which caused the panel to flash)
   - `.github/workflows/release.yml`: quoted a step name so the YAML is valid
-  - `apps/cell_scan/main/CMakeLists.txt`: requires `esp_partition` and
-    `app_update`
+  - `apps/cell_scan/main/CMakeLists.txt`: requires `esp_partition`,
+    `app_update`, `esp_lcd`, `esp_driver_spi`, `esp_driver_gpio`
 - **How it was built:** GitHub Actions `release cell_scan` workflow
   (`espressif/idf:v6.1.1` container):
   `idf.py -B build set-target esp32s3 && idf.py -B build build`
-- **SHA-256:** `03718961050f60649aa59c240571ab4b54f738dc37b45d830667a7c6359f7032`
+- **SHA-256:** `a2a0970fd274a8e619b4a9e7007eb7a50917a9caf2e8cf00f8d3df70814537b6`
 
 ## Updating
 
@@ -28,8 +34,12 @@ scanner clears the OTA selection on startup so the next reset returns to Bruce.
 3. Replace `cell_scan.bin` and update the hash above.
 4. Confirm it is still ≤ `0x200000` bytes (slot 2 size).
 
-The scanner is receive-only: there is no transmit code in this build. Its
-console runs over the T-Embed's USB serial port (115200):
-`scan [band | from to]`, `lock <MHz> [PCI]`, `xtal [clear]`, `selftest`,
-`diag <MHz>`. While it runs the T-Embed screen is dark; reset/power-cycle to
-return to Bruce.
+The scanner is receive-only: there is no transmit code in this build. It is
+driven from the T-Embed screen and encoder:
+
+- turn: scroll cells / move in the menu
+- press knob: open the menu, select (Band 1, Band 3, Band 7, All FDD Bands,
+  Signal Meter, Radio Self-Test, Exit to Bruce)
+- side key: stop a scan, rescan the last band, or go back
+
+Reset/power-cycle returns to Bruce. Debug logs still go to USB serial (115200).
