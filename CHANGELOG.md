@@ -10,6 +10,10 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 
 ## Releases
 
+- **v1.1.0-rf-tools** (2026-12-19) - T-Embed CC1101 factory images: single-boot
+  with all fork apps (RF Tools, IR Remotes, Smart Home) and dual-boot with the
+  receive-only LTE cell scanner (full on-screen UI). Assets: single-boot
+  factory, dual-boot factory, standalone scanner image.
 - **v1.0.1-rf-tools** (2026-11-29) — display fixes (`tft_logger` numeric print,
   Weather Station serial TX timeout), screenshot tool + gallery, repo renamed to
   `bruce-firmware-RFtools`.

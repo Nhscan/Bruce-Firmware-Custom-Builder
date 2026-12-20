@@ -40,10 +40,13 @@ T-Embed CC1101 and usable on other CC1101 boards.
 > [`RF_TOOLS.md`](RF_TOOLS.md) for the feature map, protocol notes and the
 > host-side codec regression test.
 
-> **Prebuilt image:** [latest release](https://github.com/Nhscan/Bruce-Firmware-Custom-Builder/releases/latest)
-> (`v1.0.1-rf-tools`, RF Tools only). For the current build with **IR Remotes**
-> and **Smart Home**, use the [browser builder](https://bruce-firmware-builder.nhscan.workers.dev)
-> and pick your board and apps.
+> **Prebuilt images:** [latest release](https://github.com/Nhscan/Bruce-Firmware-Custom-Builder/releases/latest)
+> (`v1.1.0-rf-tools`) for the LilyGO T-Embed CC1101: single-boot factory image
+> with all fork apps (**RF Tools**, **IR Remotes**, **Smart Home**) and a
+> dual-boot factory image with **LTE Scanner** (receive-only NoModem scanner in
+> `ota_1`). For other boards or custom app mixes, use the
+> [browser builder](https://bruce-firmware-builder.nhscan.workers.dev) and pick
+> your board and apps.
 
 The RF menu is consolidated: stock apps — including the standalone **SubGHZ**
 app — stay at the top level, and all custom apps live under **RF Tools**.
