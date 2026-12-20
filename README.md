@@ -35,6 +35,14 @@ Stock Bruce nightly plus native apps: **RF Tools**, **IR Remotes**,
 BruceJS app, no script, no separate package. Built and tested on the LilyGO
 T-Embed CC1101 and usable on other CC1101 boards.
 
+- **LTE Scanner** (dual-boot T-Embed target) - receive-only
+  [NoModem](https://github.com/Nhscan/NoModem) LTE cell scanner in the second
+  OTA slot with a full on-screen UI: cell list and details, band/all/custom
+  range scans, lock-frequency live signal meter, crystal calibration,
+  self-test and radio info. In the [builder](https://bruce-firmware-builder.nhscan.workers.dev/)
+  pick **Board -> Featured - LTE Scanner (dual boot)**. See
+  [`builder/scanner/README.md`](builder/scanner/README.md).
+
 > **Base:** upstream `dev` nightly (currently `872679ce`).
 > See [`CHANGELOG.md`](CHANGELOG.md) for every fork change and
 > [`RF_TOOLS.md`](RF_TOOLS.md) for the feature map, protocol notes and the
@@ -141,6 +149,16 @@ firmware's TFT draw log into PNGs. The rest are in
 | **Repeater** | **Frequency Analyzer** |
 | ![Smart Home](docs/screenshots/smart-home.gif) | ![IR Remotes](docs/screenshots/ir-remotes.gif) |
 | **Smart Home** | **IR Remotes** |
+
+### LTE Scanner (dual-boot T-Embed)
+
+Photos of the real LilyGO T-Embed CC1101 running the receive-only NoModem cell
+scanner UI:
+
+| | | |
+|---|---|---|
+| ![LTE scanner scanning](docs/screenshots/lte-scanner-scan.jpg) | ![LTE scanner signal meter](docs/screenshots/lte-scanner-meter.jpg) | ![LTE scanner cell details](docs/screenshots/lte-scanner-details.jpg) |
+| **Scanning** | **Signal meter** | **Cell details** |
 
 ### Build and flash this fork
 

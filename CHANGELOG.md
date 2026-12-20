@@ -64,6 +64,10 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
 - Builder usage stats: D1 counters (`/api/event`), owner report
   (`/api/stats`, `/stats.html`), ASN logging and an optional `BLOCKED_ASNS`
   list. No raw IPs or cookies.
+- Builder site: **LTE Scanner** banner and a pinned **Featured - LTE Scanner
+  (dual boot)** board group make the T-Embed scanner target one click away;
+  fixed the repo links (`Nhscan/Bruce-Firmware-Custom-Builder`). README now
+  includes cropped real-device scanner photos (`docs/screenshots/lte-scanner-*.jpg`).
 - GitHub Actions storage: removed the ~1.4 GB PlatformIO cache from the
   build workflow, cut artifact retention to 1 day, and disabled the inherited
   per-board build workflows that had accumulated 8.35 GB of caches.

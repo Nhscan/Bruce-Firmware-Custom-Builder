@@ -52,8 +52,10 @@ only — no RF/IR/NRF24/LoRa/FM/GPS/RFID/Others/Wire Tools and no fork apps.
 
 ## Dual-boot T-Embed target
 
-`Lilygo T-Embed CC1101 + LTE Scanner (dual boot)` (`lilygo-t-embed-cc1101-dual`)
-builds Bruce with `custom_16Mb_dual.csv`: `ota_0` Bruce at `0x10000`, `otadata`
+`Lilygo T-Embed CC1101 + LTE Scanner (dual boot)` (`lilygo-t-embed-cc1101-dual`;
+pinned at the top of the site's Board list under **Featured - LTE Scanner
+(dual boot)**, and the **LTE Scanner** banner selects it in one click) builds
+Bruce with `custom_16Mb_dual.csv`: `ota_0` Bruce at `0x10000`, `otadata`
 at `0x4B0000`, `ota_1` at `0x4C0000` (2 MB) for the receive-only NoModem cell
 scanner, SPIFFS 9.2 MB. The workflow merges `builder/scanner/cell_scan.bin`
 into the factory image at `0x4C0000`, so ESP Web Tools flashes everything in one

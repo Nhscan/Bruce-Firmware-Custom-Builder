@@ -40,6 +40,7 @@ const ADMIN_KEY_STORAGE = "bruce.builder.adminKey";
 
 const APPS_URL = "./apps.json";
 const BOARDS_URL = "./boards.json";
+const LTE_SCANNER_BOARD = "lilygo-t-embed-cc1101-dual";
 
 // Aggregate usage events; no cookies and no personal data.
 function track(name) {
@@ -133,6 +134,8 @@ const els = {
   form: document.getElementById("build-form"),
   boardSelect: document.getElementById("board-select"),
   boardHint: document.getElementById("board-hint"),
+  lteScannerBanner: document.getElementById("lte-scanner-banner"),
+  lteScannerPick: document.getElementById("lte-scanner-pick"),
   connectBoard: document.getElementById("connect-board"),
   connectStatus: document.getElementById("connect-status"),
   sizeHint: document.getElementById("size-hint"),
@@ -234,6 +237,9 @@ function init() {
 function bindEvents() {
   els.form.addEventListener("submit", handleSubmit);
   els.boardSelect.addEventListener("change", handleBoardChange);
+  if (els.lteScannerPick) {
+    els.lteScannerPick.addEventListener("click", pickLteScannerBoard);
+  }
   els.connectBoard.addEventListener("click", detectBoard);
   try {
     els.adminKey.value = localStorage.getItem(ADMIN_KEY_STORAGE) || "";
@@ -306,6 +312,11 @@ async function loadBoards() {
     state.boards = boards;
     state.boardsReady = true;
     populateBoards(boards);
+    if (els.lteScannerBanner) {
+      els.lteScannerBanner.hidden = !boards.some(
+        (board) => board.env === LTE_SCANNER_BOARD
+      );
+    }
     els.boardHint.textContent = `${boards.length} board${
       boards.length === 1 ? "" : "s"
     } available.`;
@@ -316,6 +327,7 @@ async function loadBoards() {
     state.boards = [];
     state.boardsReady = false;
     state.selectedBoard = null;
+    if (els.lteScannerBanner) els.lteScannerBanner.hidden = true;
     els.boardSelect.replaceChildren(
       new Option("Could not load board list", "")
     );
@@ -330,15 +342,29 @@ async function loadBoards() {
 }
 
 function populateBoards(boards) {
-  els.boardSelect.replaceChildren(new Option("Select your board…", ""));
+  els.boardSelect.replaceChildren(new Option("Select your board.", ""));
   const groups = new Map();
-
-  for (const board of boards) {
+  const makeOption = (board) => {
     const option = new Option(board.label, board.env);
     option.title = board.chipFamily
-      ? `${board.env} · ${board.chipFamily}`
+      ? `${board.env} - ${board.chipFamily}`
       : board.env;
+    return option;
+  };
 
+  // Keep the dual-boot LTE scanner target at the top of the list so it is
+  // easy to find among the other boards.
+  const featured = boards.filter((board) => board.env === LTE_SCANNER_BOARD);
+  if (featured.length) {
+    const optgroup = document.createElement("optgroup");
+    optgroup.label = "Featured - LTE Scanner (dual boot)";
+    for (const board of featured) optgroup.append(makeOption(board));
+    els.boardSelect.append(optgroup);
+  }
+
+  for (const board of boards) {
+    if (board.env === LTE_SCANNER_BOARD) continue;
+    const option = makeOption(board);
     if (board.group) {
       if (!groups.has(board.group)) {
         const optgroup = document.createElement("optgroup");
@@ -354,6 +380,14 @@ function populateBoards(boards) {
 
   els.boardSelect.value = "";
   els.boardSelect.disabled = false;
+}
+
+function pickLteScannerBoard() {
+  if (!state.boards.some((board) => board.env === LTE_SCANNER_BOARD)) return;
+  els.boardSelect.value = LTE_SCANNER_BOARD;
+  handleBoardChange();
+  els.boardSelect.focus();
+  log("Selected LTE Scanner (dual boot) - Lilygo T-Embed CC1101.");
 }
 
 function handleBoardChange() {
