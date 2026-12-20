@@ -136,6 +136,9 @@ const els = {
   boardHint: document.getElementById("board-hint"),
   lteScannerBanner: document.getElementById("lte-scanner-banner"),
   lteScannerPick: document.getElementById("lte-scanner-pick"),
+  lteScannerOption: document.getElementById("lte-scanner-option"),
+  lteScannerCheck: document.getElementById("lte-scanner-check"),
+  lteScannerNote: document.getElementById("lte-scanner-note"),
   connectBoard: document.getElementById("connect-board"),
   connectStatus: document.getElementById("connect-status"),
   sizeHint: document.getElementById("size-hint"),
@@ -240,6 +243,9 @@ function bindEvents() {
   if (els.lteScannerPick) {
     els.lteScannerPick.addEventListener("click", pickLteScannerBoard);
   }
+  if (els.lteScannerCheck) {
+    els.lteScannerCheck.addEventListener("change", handleLteScannerToggle);
+  }
   els.connectBoard.addEventListener("click", detectBoard);
   try {
     els.adminKey.value = localStorage.getItem(ADMIN_KEY_STORAGE) || "";
@@ -312,15 +318,12 @@ async function loadBoards() {
     state.boards = boards;
     state.boardsReady = true;
     populateBoards(boards);
-    if (els.lteScannerBanner) {
-      els.lteScannerBanner.hidden = !boards.some(
-        (board) => board.env === LTE_SCANNER_BOARD
-      );
-    }
     els.boardHint.textContent = `${boards.length} board${
       boards.length === 1 ? "" : "s"
     } available.`;
     els.boardHint.classList.remove("is-error");
+    updateLteBanner();
+    updateLteScannerOption(null);
     log(`Loaded ${boards.length} boards.`);
     syncControls();
   } catch (err) {
@@ -328,6 +331,7 @@ async function loadBoards() {
     state.boardsReady = false;
     state.selectedBoard = null;
     if (els.lteScannerBanner) els.lteScannerBanner.hidden = true;
+    updateLteScannerOption(null);
     els.boardSelect.replaceChildren(
       new Option("Could not load board list", "")
     );
@@ -390,12 +394,75 @@ function pickLteScannerBoard() {
   log("Selected LTE Scanner (dual boot) - Lilygo T-Embed CC1101.");
 }
 
+function handleLteScannerToggle() {
+  if (!els.lteScannerCheck) return;
+  const checked = els.lteScannerCheck.checked;
+  const target = checked ? LTE_SCANNER_BOARD : "lilygo-t-embed-cc1101";
+  if (!state.boards.some((board) => board.env === target)) return;
+  els.boardSelect.value = target;
+  handleBoardChange();
+  log(
+    checked
+      ? "LTE Scanner enabled: scanner goes into ota_1 (dual boot)."
+      : "LTE Scanner disabled: single-boot T-Embed build."
+  );
+}
+
+function updateLteBanner() {
+  if (!els.lteScannerBanner) return;
+  const has = state.boards.some((board) => board.env === LTE_SCANNER_BOARD);
+  const selectedDual =
+    state.selectedBoard && state.selectedBoard.env === LTE_SCANNER_BOARD;
+  els.lteScannerBanner.hidden = !has || Boolean(selectedDual);
+}
+
+function updateLteScannerOption(board) {
+  if (!els.lteScannerOption || !els.lteScannerCheck || !els.lteScannerNote) {
+    return;
+  }
+  if (!board) {
+    els.lteScannerOption.hidden = true;
+    els.lteScannerNote.hidden = true;
+    els.lteScannerCheck.checked = false;
+    return;
+  }
+  const isSingle = board.env === "lilygo-t-embed-cc1101";
+  const isDual = board.env === LTE_SCANNER_BOARD;
+  const supported = isSingle || isDual;
+  els.lteScannerOption.hidden = false;
+  els.lteScannerCheck.disabled = !supported;
+  els.lteScannerCheck.checked = isDual;
+  els.lteScannerNote.hidden = false;
+  if (isSingle) {
+    els.lteScannerNote.textContent =
+      "Adds the receive-only LTE cell scanner in a second OTA slot (dual boot: Bruce + scanner).";
+  } else if (isDual) {
+    els.lteScannerNote.textContent =
+      "Dual-boot image: Bruce in ota_0 and the LTE scanner in ota_1. Pick Full or your own apps above.";
+  } else {
+    const chip = board.chipFamily || "this chip";
+    const s3 = /ESP32-S3/i.test(chip);
+    const flash = board.flashRequired ? `${formatMB(board.flashRequired)} flash` : "flash";
+    if (!s3) {
+      els.lteScannerNote.textContent =
+        `LTE Scanner needs an ESP32-S3 board (NoModem uses the ESP32-S3 Wi-Fi radio as an SDR). ${board.label} is ${chip} with ${flash}, so it cannot run it.`;
+    } else if (board.flashRequired && board.flashRequired < 8 * 1024 * 1024) {
+      els.lteScannerNote.textContent =
+        `LTE Scanner needs more flash for a dual-boot layout; ${board.label} has ${flash}.`;
+    } else {
+      els.lteScannerNote.textContent =
+        `LTE Scanner dual-boot is not ported to ${board.label} yet. It needs a dual-slot partition table and a scanner UI for this board's display/buttons (ESP32-S3 boards with 16 MB flash are candidates).`;
+    }
+  }
+}
+
 function handleBoardChange() {
   state.selectedBoard =
     state.boards.find((board) => board.env === els.boardSelect.value) || null;
   state.allowOversize = false;
   if (els.oversizeCheck) els.oversizeCheck.checked = false;
   updateBoardMeta();
+  updateLteBanner();
   syncControls();
 }
 
@@ -405,10 +472,12 @@ function updateBoardMeta() {
       state.boards.length === 1 ? "" : "s"
     } available.`;
     els.boardHint.classList.remove("is-error");
+    updateLteScannerOption(null);
     return;
   }
 
   const board = state.selectedBoard;
+  updateLteScannerOption(board);
   const bits = [board.env];
   if (board.chipFamily) bits.push(board.chipFamily);
   if (board.appPartition) bits.push(`${formatMB(board.appPartition)} app space`);

@@ -68,6 +68,10 @@ Target board: `lilygo-t-embed-cc1101` (LilyGO T-Embed CC1101).
   (dual boot)** board group make the T-Embed scanner target one click away;
   fixed the repo links (`Nhscan/Bruce-Firmware-Custom-Builder`). README now
   includes cropped real-device scanner photos (`docs/screenshots/lte-scanner-*.jpg`).
+- Builder site: **Include LTE Scanner (dual boot)** checkbox on the Lilygo
+  T-Embed CC1101 board switches to the dual-boot target; unsupported boards
+  show it disabled with the reason (CYD/ESP32/C5 are not ESP32-S3 and lack the
+  dual-slot flash layout; other S3 boards need a partition table and UI port).
 - GitHub Actions storage: removed the ~1.4 GB PlatformIO cache from the
   build workflow, cut artifact retention to 1 day, and disabled the inherited
   per-board build workflows that had accumulated 8.35 GB of caches.

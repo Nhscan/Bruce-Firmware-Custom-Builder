@@ -62,6 +62,20 @@ into the factory image at `0x4C0000`, so ESP Web Tools flashes everything in one
 go. In Bruce, **LTE Scanner** switches the boot slot and reboots; the scanner
 clears the OTA selection on startup so the next reset returns to Bruce.
 
+On the site, selecting **Lilygo T-Embed CC1101** shows an **Include LTE Scanner
+(dual boot)** checkbox; ticking it switches to the dual-boot target (and
+unticking returns to the single-boot T-Embed). Other boards show the checkbox
+disabled with the reason:
+
+- **CYD / ESP32 classic / ESP32-C5 etc.:** not supported. NoModem's radio code
+  is ESP32-S3 only (it repurposes the S3 Wi-Fi PHY as an SDR), and the 4 MB
+  CYD boards cannot hold two app slots anyway.
+- **Other ESP32-S3 boards:** the scanner core can run on other S3 chips, but a
+  dual-boot build needs a board-specific dual-slot partition table plus a
+  scanner UI adapted to that board's display/buttons (and enough flash; 16 MB
+  S3 boards are the realistic candidates). Until that is ported, only the
+  T-Embed CC1101 target is offered.
+
 See [`scanner/README.md`](scanner/README.md) for the scanner's source, commit,
 license and hash.
 

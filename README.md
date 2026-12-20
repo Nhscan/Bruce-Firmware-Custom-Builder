@@ -40,7 +40,8 @@ T-Embed CC1101 and usable on other CC1101 boards.
   OTA slot with a full on-screen UI: cell list and details, band/all/custom
   range scans, lock-frequency live signal meter, crystal calibration,
   self-test and radio info. In the [builder](https://bruce-firmware-builder.nhscan.workers.dev/)
-  pick **Board -> Featured - LTE Scanner (dual boot)**. See
+  pick **Board -> Featured - LTE Scanner (dual boot)** or, on the Lilygo
+  T-Embed CC1101 board, tick **Include LTE Scanner (dual boot)**. See
   [`builder/scanner/README.md`](builder/scanner/README.md).
 
 > **Base:** upstream `dev` nightly (currently `872679ce`).

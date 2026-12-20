@@ -1088,6 +1088,40 @@ esp-web-install-button {
 }
 
 /* Board detection + size estimate */
+.lte-option-wrap {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.lte-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lte-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--green);
+}
+
+.lte-option:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lte-option-wrap .hint {
+  margin-top: 6px;
+}
+
 .feature-banner {
   display: flex;
   flex-wrap: wrap;
