@@ -1911,7 +1911,13 @@ bool appStoreInstalled() {
         return false;
     }
 
-    return fs->exists("/BruceJS/Tools/App Store.bin");
+    const char *path = "/BruceJS/Tools/App Store.bin";
+    if (!fs->exists(path)) return false;
+    File file = fs->open(path, FILE_READ);
+    if (!file) return false;
+    const size_t size = file.size();
+    file.close();
+    return size > 0;
 }
 
 #include <HTTPClient.h>
@@ -1952,14 +1958,26 @@ void installAppStoreJS() {
         return;
     }
 
-    File file = fs->open("/BruceJS/Tools/App Store.bin", FILE_WRITE);
+    const char *path = "/BruceJS/Tools/App Store.bin";
+    // Stream straight to the file: http.getString() reserves the whole payload
+    // in RAM first, which fails on non-PSRAM boards (e.g. CYD) once WiFi is up,
+    // silently returning an empty String and leaving a 0-byte App Store.bin.
+    File file = fs->open(path, FILE_WRITE);
     if (!file) {
+        http.end();
         displayWarning("Failed to save App Store", true);
         return;
     }
-    file.print(http.getString());
-    http.end();
+    const int expected = http.getSize();
+    const int written = http.writeToStream(&file);
+    file.flush();
     file.close();
+    http.end();
+    if (written <= 0 || (expected > 0 && written != expected)) {
+        fs->remove(path);
+        displayWarning("Failed to download App Store", true);
+        return;
+    }
 
     // Check for old App Store.js and delete if found
     if (fs->exists("/BruceJS/Tools/App Store.js")) {
